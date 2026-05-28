@@ -7,8 +7,10 @@ const app = express();
 app.use(express.json());
 connectDB();
 
-app.use('/api/auth', authRoutes);
+
 // Routes...
+app.use('/api/auth', authRoutes);
+
 
 
 app.listen(process.env.PORT, () => console.log("Server started on " + process.env.PORT))

@@ -49,7 +49,7 @@ const login = async (req, res) => {
             process.env.JWT_SECRET,
             { expiresIn: process.env.JWT_EXPIRES_IN }
         )
-        res.status(200).json({ message: "Connexion successful", token })
+        res.status(200).json({ message: "Connexion succesful", token })
     } catch (error) {
         res.status(500).json({ message: "Server error", error: error.message });
     }
