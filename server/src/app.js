@@ -1,13 +1,13 @@
 require('dotenv').config();
 const express = require ("express");
 const connectDB = require('./config/db');
-const User = require('./models/User');
+const authRoutes = require('./routes/auth.routes');
 
 const app = express();
 app.use(express.json());
 connectDB();
 
-
+app.use('/api/auth', authRoutes);
 // Routes...
 
 

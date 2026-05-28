@@ -1,24 +1,23 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
-const { Timestamp } = require("mongodb");
 
 const userSchema = new mongoose.Schema(
     {
         firstname: {
             type: String,
-            require: true,
+            required: true,
             trim: true
         },
 
         lastname: {
             type: String,
-            require: true,
+            required: true,
             trim: true
         },
 
         email: {
             type: String,
-            require: true,
+            required: true,
             unique: true,
             lowercase: true,
             trim: true,
@@ -27,7 +26,7 @@ const userSchema = new mongoose.Schema(
 
         password: {
             type: String,
-            require: true
+            required: true
         },
 
         role: {
@@ -51,15 +50,14 @@ const userSchema = new mongoose.Schema(
     },
 
     {
-        Timestamp: true
+        timestamps: true
     }
 );
 
-userSchema.pre('save', async function (next) {
-    if (!this.isModified("password")) return next();
+userSchema.pre('save', async function () {
+    if (!this.isModified("password")) return ;
 
     this.password = await bcrypt.hash(this.password, 10);
-    next();
 });
 
 userSchema.methods.comparePassword = async function (candidatePassword) {
