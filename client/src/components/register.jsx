@@ -19,8 +19,7 @@ const roleOptions = [
 function Register() {
     const navigate = useNavigate();
     const [formData, setFormData] = useState(initialForm);
-    const [error, setError] = useState('');
-    const [status, setStatus] = useState('');
+    const [error, setError] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleChange = (event) => {
@@ -33,14 +32,14 @@ function Register() {
             setError('This field is required.')
             console.log("test required")
         }else{
-            setError('');
+            setError(null);
         }
     };
 
     const handleSubmit = async (event) => {
         event.preventDefault();
         setIsSubmitting(true);
-        setStatus('Submitting registration...');
+        // setStatus('Submitting registration...');
 
         if (formData.firstname.trim().length == 0 || formData.lastname.trim().length == 0 || formData.email.trim().length == 0|| formData.password.trim().length == 0) {
             setError('This field is required.')
@@ -49,9 +48,9 @@ function Register() {
         }
 
         try {
-            const response = await axios.post('/api/auth/register', formData);
-            setStatus(`Success: ${response.data.message}`);
+            await axios.post('/api/auth/register', formData);
             setFormData(initialForm);
+            setError(null)
             navigate('/login');
         } catch (err) {
             const message = err.response?.data?.message ?? '';
@@ -169,14 +168,13 @@ function Register() {
                         <p className='mt-6 text-slate-900 text-sm text-center dark:text-black'>
                             Already have an account?{' '}
                             <a
-                                href='/login'
+                                href='login'
                                 className='text-blue-700 hover:underline ml-1 font-medium dark:text-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded'
                             >
                                 Login here
                             </a>
                         </p>
-
-                        <p className='text-sm text-slate-600 text-center'>{error}</p>
+                        {error && <p className='text-sm text-red-600 text-center'>{error}</p>}
                     </form>
                 </div>
             </div>
