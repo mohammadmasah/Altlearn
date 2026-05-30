@@ -62,4 +62,22 @@ const parseCSV = (content, body) => {
 };
 
 
-module.exports = {importQuiz};
+const getQuiz = async (req, res) => {
+    try {
+        const quiz = await Quiz.findById(req.params.id);
+
+        if(!quiz) {
+            return res.status(404).json({message: "Quiz ain't found!"});
+        }
+
+        res.status(200).json({
+            message: "Quiz returned",
+            quiz,
+        });
+    } catch (error) {
+        res.status(500).json({message: "Server error", error: error.message});
+    }
+};
+
+
+module.exports = {importQuiz, getQuiz};
