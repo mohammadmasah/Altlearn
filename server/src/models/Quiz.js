@@ -48,7 +48,7 @@ const QuizSchema = new mongoose.Schema(
             max: 100,
         },
     },
-    {timestamps: true}
+    {timestamps: true} 
 );
 
 module.exports = mongoose.model("Quiz", QuizSchema);
