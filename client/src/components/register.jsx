@@ -1,5 +1,7 @@
 import axios from 'axios';
-import { useState } from 'react';
+import { useState} from 'react';
+import { useNavigate } from "react-router";
+
 
 const initialForm = {
     firstname: '',
@@ -15,7 +17,9 @@ const roleOptions = [
 ];
 
 function Register() {
+    const navigate = useNavigate();
     const [formData, setFormData] = useState(initialForm);
+    const [error, setError] = useState('');
     const [status, setStatus] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -25,6 +29,12 @@ function Register() {
             ...currentForm,
             [name]: value,
         }));
+        if (value.trim().length == 0) {
+            setError('This field is required.')
+            console.log("test required")
+        }else{
+            setError('');
+        }
     };
 
     const handleSubmit = async (event) => {
@@ -32,13 +42,20 @@ function Register() {
         setIsSubmitting(true);
         setStatus('Submitting registration...');
 
+        if (formData.firstname.trim().length == 0 || formData.lastname.trim().length == 0 || formData.email.trim().length == 0|| formData.password.trim().length == 0) {
+            setError('This field is required.')
+            setIsSubmitting(false);
+            return
+        }
+
         try {
             const response = await axios.post('/api/auth/register', formData);
             setStatus(`Success: ${response.data.message}`);
             setFormData(initialForm);
-        } catch (error) {
-            const message = error.response?.data?.message ?? 'Could not connect to the server.';
-            setStatus(`Error: ${message}`);
+            navigate('/login');
+        } catch (err) {
+            const message = err.response?.data?.message ?? '';
+            setError(`Error: ${message}`);
         } finally {
             setIsSubmitting(false);
         }
@@ -142,7 +159,7 @@ function Register() {
                         <div>
                             <button
                                 type='submit'
-                                disabled={isSubmitting}
+                                disabled={isSubmitting || error}
                                 className='mt-7 w-full py-2 px-3.5 text-sm rounded-md font-semibold cursor-pointer tracking-wide text-white border border-blue-600 bg-blue-600 hover:bg-blue-700 transition-all disabled:cursor-not-allowed disabled:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500'
                             >
                                 {isSubmitting ? 'Submitting...' : 'Submit Register'}
@@ -152,14 +169,14 @@ function Register() {
                         <p className='mt-6 text-slate-900 text-sm text-center dark:text-black'>
                             Already have an account?{' '}
                             <a
-                                href='#'
+                                href='/login'
                                 className='text-blue-700 hover:underline ml-1 font-medium dark:text-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded'
                             >
                                 Login here
                             </a>
                         </p>
 
-                        <p className='text-sm text-slate-600 text-center'>{status}</p>
+                        <p className='text-sm text-slate-600 text-center'>{error}</p>
                     </form>
                 </div>
             </div>
