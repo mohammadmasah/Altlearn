@@ -43,6 +43,12 @@ const login = async (req, res) => {
         if (!isMatch) {
             res.status(400).json({ message: "Invalid password" })
         }
+        //test for approved registration
+        if (!user.isApproved) {
+            return res.status(403).json({
+                message: "Your account is pending approval from an administrator"
+            });
+        }
 
         const token = jwt.sign(
             { id: user._id, role: user.role },
