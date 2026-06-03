@@ -1,11 +1,12 @@
 const express = require("express");
 const router = express.Router();
 const { createCourse, getAllCourses } = require("../controllers/course.controller");
+const { protect, isAdmin } = require("../middleware/auth.middleware");   //Middleware
 
 
-router.post("/", createCourse);
+router.post("/", protect, isAdmin, createCourse);
 
-router.get("/", getAllCourses);
+router.get("/", protect, getAllCourses);
 
 
 module.exports = router; 
