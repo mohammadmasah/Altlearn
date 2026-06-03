@@ -1,4 +1,3 @@
-require('dotenv').config();
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 
@@ -55,6 +54,12 @@ const login = async (req, res) => {
         const isMatch = await user.comparePassword(password);
         if (!isMatch) {
             res.status(400).json({ message: "Invalid password" })
+        }
+        //test for approved registration
+        if (!user.isApproved) {
+            return res.status(403).json({
+                message: "Your account is pending approval from an administrator"
+            });
         }
 
         const token = jwt.sign(

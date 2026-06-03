@@ -10,3 +10,7 @@
 - nodemon app.js
 
 Le serveur se lance sur le port 4242 et mongodb sur le port 27017 (par defaut)
+
+
+
+dbname: corelab
