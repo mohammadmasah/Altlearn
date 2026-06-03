@@ -39,6 +39,19 @@ const login = async (req, res) => {
             return res.status(400).json({ message: "Invalid email" })
         }
 
+        // pending vs rejected
+        if (user.status === "pending") {
+            return res.status(403).json({
+                message: "Your account is pending by admin approval"
+            });
+        }
+
+        if (user.status === "rejected") {
+            return res.status(403).json({
+                message: "Your account has been rejected by the admin"
+            });
+        }
+
         const isMatch = await user.comparePassword(password);
         if (!isMatch) {
             res.status(400).json({ message: "Invalid password" })
