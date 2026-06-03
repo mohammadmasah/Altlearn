@@ -2,7 +2,7 @@ const User = require("../models/User")
 const getPendingUsers = async (req, res) => {
     try {
         const users = await User.find({
-            status: "peding"
+            status: "pending"
         }).select("-password");
 
         res.status(200).json(users);
