@@ -2,14 +2,15 @@ const express = require("express");
 const router = express.Router();
 const multer = require("multer");
 const { importUsers, getUsers, getUser, deleteUser, updateUser, updatePassword } = require("../controllers/user.controller");
+const { protect, isAdmin } = require("../middleware/auth.middleware");  //Middleware
 
 const upload = multer({ storage: multer.memoryStorage() });
 
-router.post("/import", upload.single("file"), importUsers);
-router.get("/", getUsers);
-router.get("/:id", getUser);
-router.delete("/:id", deleteUser);
-router.patch("/:id", updateUser);
-router.patch("/:id/password", updatePassword);
+router.post("/import", protect, isAdmin, upload.single("file"), importUsers);
+router.get("/", protect, isAdmin, getUsers);
+router.get("/:id", protect, getUser);
+router.delete("/:id", protect, deleteUser);
+router.patch("/:id", protect, updateUser);
+router.patch("/:id/password", protect, updatePassword)
 
 module.exports = router
