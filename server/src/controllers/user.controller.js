@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
 
+// Import user from json/csv file
 const importUsers = async (req, res) => {
     try {
         if (!req.file) {
@@ -45,6 +46,7 @@ const importUsers = async (req, res) => {
     }
 };
 
+// Get all users
 const getUsers = async (req, res) => {
     try {
         const users = await User.find();
@@ -59,6 +61,7 @@ const getUsers = async (req, res) => {
     }
 }
 
+// Get user by id
 const getUser = async (req, res) => {
     try {
         const user = await User.findById(req.params.id);
@@ -74,6 +77,7 @@ const getUser = async (req, res) => {
     }
 }
 
+// Delete user by id
 const deleteUser = async (req, res) => {
     try {
         const user = await User.findByIdAndDelete(req.params.id);
@@ -89,4 +93,26 @@ const deleteUser = async (req, res) => {
     }
 }
 
-module.exports = { importUsers, getUsers, getUser, deleteUser };
+// Update user profile
+const updateUser = async (req, res) => {
+    try {
+        const { firstname, lastname, email } = req.body;
+
+        const user = await User.findByIdAndUpdate(req.params.id,
+            { firstname, lastname, email },
+            { new: true }
+        );
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found" })
+        }
+
+        res.status(200).json({ message: "User updated", user });
+
+    } catch (error) {
+        return res.status(500).json({ message: "Server error", error: error.message });
+    }
+}
+
+
+module.exports = { importUsers, getUsers, getUser, deleteUser, updateUser };
