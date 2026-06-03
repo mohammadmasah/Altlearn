@@ -1,6 +1,7 @@
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
 
+// Import user from json/csv file
 const importUsers = async (req, res) => {
     try {
         if (!req.file) {
@@ -45,6 +46,7 @@ const importUsers = async (req, res) => {
     }
 };
 
+// Get all users
 const getUsers = async (req, res) => {
     try {
         const users = await User.find();
@@ -59,9 +61,10 @@ const getUsers = async (req, res) => {
     }
 }
 
+// Get user by id
 const getUser = async (req, res) => {
     try {
-        const user = await User.findById(req.params.id);    
+        const user = await User.findById(req.params.id);
 
         if (!user) {
             return res.status(404).json({ message: "User not found" })
@@ -74,4 +77,66 @@ const getUser = async (req, res) => {
     }
 }
 
-module.exports = { importUsers, getUsers, getUser };
+// Delete user by id
+const deleteUser = async (req, res) => {
+    try {
+        const user = await User.findByIdAndDelete(req.params.id);
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found" })
+        }
+
+        res.status(200).json({ message: "User deleted ", user });
+
+    } catch (error) {
+        return res.status(500).json({ message: "Server error", error: error.message })
+    }
+}
+
+// Update user profile
+const updateUser = async (req, res) => {
+    try {
+        const { firstname, lastname, email } = req.body;
+
+        const user = await User.findByIdAndUpdate(req.params.id,
+            { firstname, lastname, email },
+            { new: true }
+        );
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found" })
+        }
+
+        res.status(200).json({ message: "User updated", user });
+
+    } catch (error) {
+        return res.status(500).json({ message: "Server error", error: error.message });
+    }
+}
+
+// Update user password
+const updatePassword = async (req, res) => {
+    try {
+        const { password } = req.body;
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const user = await User.findByIdAndUpdate(
+            req.params.id,
+            { password: hashedPassword, isFirstLogin: false },
+            { new: true }
+        );
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        res.status(200).json({ message: "Password updated" });
+
+    } catch (error) {
+        return res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
+
+module.exports = { importUsers, getUsers, getUser, deleteUser, updateUser, updatePassword };
