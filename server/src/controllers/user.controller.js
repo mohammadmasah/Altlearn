@@ -49,13 +49,13 @@ const getUsers = async (req, res) => {
     try {
         const users = await User.find();
 
-        if (!users) {
+        if (users === 0) {
             return res.status(404).json({ message: "No users found" });
         }
 
         res.status(200).json({ message: "Users:", users })
     } catch (error) {
-        return rest.status(500).json({ message: "Server error", error: error.message })
+        return res.status(500).json({ message: "Server error", error: error.message })
     }
 }
 
