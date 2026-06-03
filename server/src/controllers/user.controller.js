@@ -114,6 +114,7 @@ const updateUser = async (req, res) => {
     }
 }
 
+// Update user password
 const updatePassword = async (req, res) => {
     try {
         const { password } = req.body;
