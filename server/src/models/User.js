@@ -41,10 +41,10 @@ const userSchema = new mongoose.Schema(
         },
 
 
-        courses: [
+        cours: [
             {
                 type: mongoose.Schema.Types.ObjectId,
-                ref: "Courses"
+                ref: "Cours"
             }
         ],
         
