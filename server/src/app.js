@@ -5,6 +5,7 @@ const authRoutes = require('./routes/auth.routes');
 const courseRoutes = require("./routes/course.routes");
 const lessonRoutes = require("./routes/lesson.routes");
 const quizRoutes = require("./routes/quiz.routes");
+const userRoutes = require("./routes/user.routes");
 
 const app = express();
 app.use(express.json());
@@ -16,6 +17,7 @@ app.use('/api/auth', authRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/lessons", lessonRoutes);
 app.use("/api/quizzes", quizRoutes);
+app.use("/api/users", userRoutes);
 
 
 

@@ -1,0 +1,48 @@
+const User = require("../models/User");
+const bcrypt = require("bcrypt");
+
+const importUsers = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ message: "No file uploaded" });
+        }
+
+        const fileContent = req.file.buffer.toString("utf-8");
+        const fileType = req.file.originalname.split(".").pop().toLowerCase();
+
+        let userData;
+
+        if (fileType === "json") {
+            userData = JSON.parse(fileContent);
+        } else if (fileType === "csv") {
+            userData = fileContent
+                .split("\n")
+                .slice(1)
+                .filter(line => line.trim())
+                .map(line => {
+                    const [firstname, lastname, email, password, role] = line.split(",");
+                    return { firstname, lastname, email, password, role };
+                });
+        } else {
+            return res.status(400).json({ message: "Only JSON or CSV files are accepted" });
+        }
+
+        const usersToInsert = await Promise.all(userData.map(async u => ({
+            firstname: u.firstname,
+            lastname: u.lastname,
+            email: u.email,
+            password: await bcrypt.hash(u.password || "Changeme123!", 10),
+            role: u.role || "student",
+            isFirstLogin: true
+        })));
+
+        const users = await User.insertMany(usersToInsert);
+
+        res.status(201).json({ message: "Users imported", count: users.length });
+
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
+module.exports = { importUsers };
