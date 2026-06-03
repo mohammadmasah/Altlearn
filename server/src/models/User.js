@@ -15,7 +15,7 @@ const userSchema = new mongoose.Schema(
             trim: true
         },
 
-        email: {
+        email: { 
             type: String,
             required: true,
             unique: true,
@@ -34,6 +34,11 @@ const userSchema = new mongoose.Schema(
             enum: ["admin", "student", "educational"],
             default: "student"
         },
+        status: {
+            type: String,
+            enum: ["pending", "approved", "rejected"],
+            default: "pending"
+        },
 
         isFirstLogin: {
             type: Boolean,
@@ -44,7 +49,7 @@ const userSchema = new mongoose.Schema(
         cours: [
             {
                 type: mongoose.Schema.Types.ObjectId,
-                ref: "Cours"
+                ref: "Course"
             }
         ],
         

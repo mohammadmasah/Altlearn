@@ -1,5 +1,6 @@
 const Lesson = require("../models/Lesson");
-
+const Notification = require("../models/Notification");
+                             
 
 const createLesson = async (req, res) => {
     try {
@@ -36,6 +37,21 @@ const getLesson = async (req, res) => {
                 message: "Not available yet !",
                 availableFrom: lesson.availableFrom,
             });
+        }
+
+        if (lesson.availableFrom && req.user) {
+            const alreadyNotified = await Notification.findOne({
+                userId: req.user.id,
+                lessonId: lesson._id,
+            });
+            if (!alreadyNotified) {
+                await Notification.create({
+                    userId: req.user.id,
+                    lessonId: lesson._id,
+                    message: `New lesson available: ${lesson.title}`,
+                    read: false,
+                });
+            }
         }
 
         res.status(200).json({

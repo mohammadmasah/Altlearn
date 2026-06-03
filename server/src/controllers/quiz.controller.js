@@ -30,7 +30,7 @@ const importQuiz = async (req, res) => {
 
         res.status(201).json({
             message: "Quiz imported",
-            quiz,
+            quiz, 
         });
     } catch (error) {
         res.status(500).json({message: "Server error", error: error.message});
