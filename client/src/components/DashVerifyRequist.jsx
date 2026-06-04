@@ -47,9 +47,142 @@ function DashVerifyRequist() {
         }
     }
 
-    return(
-        <><p></p></>
-    )
+    const students = users.filter((user) => user.role === "student");
+    const educationals = users.filter((user) => user.role === "admin");
+
+    return (
+
+        <main className="min-h-screen bg-gray-50 p-6">
+            <div className="max-w-7xl mx-auto">
+
+            <div className="flex items-center justify-between mb-8">
+                <div>
+                <h1 className="text-2xl font-semibold text-gray-800">
+                    Registration Requests
+                </h1>
+                </div>
+
+                <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-4 py-2 text-sm text-gray-500">
+                <span>Pending Review</span>
+                <span className="bg-yellow-100 text-yellow-700 text-xs font-medium rounded-full px-2 py-0.5 border border-yellow-200">
+                    {users.length}
+                </span>
+                </div>
+            </div>
+
+            <div className="grid lg:grid-cols-2 gap-8">
+
+                <div>
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="font-semibold text-gray-800 text-lg">
+                    Students
+                    </h2>
+
+                    {/*Student */}
+                    <span className="bg-blue-100 text-blue-700 text-xs font-medium rounded-full px-3 py-1">
+                    {students.length}
+                    </span>
+                </div>
+
+                <div className="space-y-3">
+                    {students.map((user) => (
+                    <div
+                        key={user._id}
+                        className="bg-white border border-gray-200 rounded-xl px-5 py-4 hover:border-gray-300 transition-colors"
+                    >
+                        <p className="text-sm font-medium text-gray-800">
+                        {user.firstname} {user.lastname.toUpperCase()}
+                        </p>
+
+                        <p className="text-xs text-gray-400 mt-1">
+                        {user.email}
+                        </p>
+
+                        <span className="mt-2 inline-block text-xs bg-blue-50 text-blue-700 border border-blue-100 rounded-full px-2.5 py-0.5">
+                        {user.role}
+                        </span>
+
+                        <div className="flex gap-2 mt-4">
+                        <button
+                            onClick={() => approveUser(user._id)}
+                            className="flex-1 text-sm px-3 py-2 rounded-lg border border-green-500 text-green-600 hover:bg-green-500 hover:text-white transition-colors"
+                        >
+                            ✓ Approve
+                        </button>
+
+                        <button
+                            onClick={() => rejectUser(user._id)}
+                            className="flex-1 text-sm px-3 py-2 rounded-lg border border-red-400 text-red-500 hover:bg-red-500 hover:text-white transition-colors"
+                        >
+                            ✕ Reject
+                        </button>
+                        </div>
+                    </div>
+                    ))}
+                </div>
+                </div>
+
+                {/* Educational */}
+                <div>
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="font-semibold text-gray-800 text-lg">
+                    Educational
+                    </h2>
+
+                    <span className="bg-purple-100 text-purple-700 text-xs font-medium rounded-full px-3 py-1">
+                    {educationals.length}
+                    </span>
+                </div>
+
+                <div className="space-y-3">
+                    {educationals.map((user) => (
+                    <div
+                        key={user._id}
+                        className="bg-white border border-gray-200 rounded-xl px-5 py-4 hover:border-gray-300 transition-colors"
+                    >
+                        <p className="text-sm font-medium text-gray-800">
+                        {user.firstname} {user.lastname.toUpperCase()}
+                        </p>
+
+                        <p className="text-xs text-gray-400 mt-1">
+                        {user.email}
+                        </p>
+
+                        <span className="mt-2 inline-block text-xs bg-purple-50 text-purple-700 border border-purple-100 rounded-full px-2.5 py-0.5">
+                        {user.role}
+                        </span>
+
+                        <div className="flex gap-2 mt-4">
+                        <button
+                            onClick={() => approveUser(user._id)}
+                            className="flex-1 text-sm px-3 py-2 rounded-lg border border-green-500 text-green-600 hover:bg-green-500 hover:text-white transition-colors"
+                        >
+                            ✓ Approve
+                        </button>
+
+                        <button
+                            onClick={() => rejectUser(user._id)}
+                            className="flex-1 text-sm px-3 py-2 rounded-lg border border-red-400 text-red-500 hover:bg-red-500 hover:text-white transition-colors"
+                        >
+                            ✕ Reject
+                        </button>
+                        </div>
+                    </div>
+                    ))}
+                </div>
+                </div>
+
+            </div>
+
+            {users.length === 0 && (
+                <div className="mt-10 text-center py-16 bg-white rounded-xl border border-gray-200 text-gray-400 text-sm">
+                No pending requests
+                </div>
+            )}
+
+            </div>
+        </main>
+        );
 
 }
 export default DashVerifyRequist
