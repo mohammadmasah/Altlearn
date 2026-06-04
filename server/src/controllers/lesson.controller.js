@@ -1,0 +1,51 @@
+const Lesson = require("../models/Lesson");
+
+
+const createLesson = async (req, res) => {
+    try {
+        const { title, htmlContent, courseId, availableFrom, order } = req.body;
+
+        const lesson = await Lesson.create({
+            title,
+            htmlContent,
+            courseId,
+            availableFrom,
+            order,
+        });
+
+        res.status(201).json({
+            message: "Lesson created",
+            lesson,
+        });
+    } catch (error) {
+        res.status(500).json({message: "Server error", error: error.message});
+    }
+};
+
+
+const getLesson = async (req, res) => {
+    try {
+        const lesson = await Lesson.findById(req.params.id);
+
+        if (!lesson) {
+            return res.status(404).json({message: "Lesson ain't found"})
+        }
+
+        if (lesson.availableFrom && new Date() < new Date(lesson.availableFrom)) {
+            return res.status(403).json({
+                message: "Not available yet !",
+                availableFrom: lesson.availableFrom,
+            });
+        }
+
+        res.status(200).json({
+            message: "Lesson returned",
+            lesson,
+        });
+    } catch (error) {
+        res.status(500).json({message: "Server error", error: error.message});
+    }
+};
+
+
+module.exports = {createLesson, getLesson};

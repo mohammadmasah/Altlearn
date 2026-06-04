@@ -31,7 +31,7 @@ const userSchema = new mongoose.Schema(
 
         role: {
             type: String,
-            enum: ["admin", "student"],
+            enum: ["admin", "student", "educational"],
             default: "student"
         },
 
@@ -41,12 +41,18 @@ const userSchema = new mongoose.Schema(
         },
 
 
-        courses: [
+        cours: [
             {
                 type: mongoose.Schema.Types.ObjectId,
-                ref: "Courses"
+                ref: "Cours"
             }
-        ]
+        ],
+        
+        status: {
+            type: String,
+            enum: ["peding", "approved", "rejected"],
+            default: "peding"
+        }
     },
 
     {

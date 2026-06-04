@@ -12,8 +12,8 @@ const initialForm = {
 };
 
 const roleOptions = [
-    { value: 'student', label: 'Student' },
-    { value: 'pedagogical', label: 'Pedagogical' },
+    { value: 'admin', label: 'educational' },
+    { value: 'student', label: 'Student'},
 ];
 
 function Register() {
@@ -39,7 +39,6 @@ function Register() {
     const handleSubmit = async (event) => {
         event.preventDefault();
         setIsSubmitting(true);
-        // setStatus('Submitting registration...');
 
         if (formData.firstname.trim().length == 0 || formData.lastname.trim().length == 0 || formData.email.trim().length == 0|| formData.password.trim().length == 0) {
             setError('This field is required.')
@@ -51,7 +50,7 @@ function Register() {
             await axios.post('/api/auth/register', formData);
             setFormData(initialForm);
             setError(null)
-            navigate('/login');
+            navigate('/verify');
         } catch (err) {
             const message = err.response?.data?.message ?? '';
             setError(`Error: ${message}`);
