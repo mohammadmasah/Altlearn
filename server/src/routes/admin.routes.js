@@ -1,7 +1,5 @@
 const express = require("express");
 const router = express.Router();
-const { protect, isAdmin } = require("../middleware/auth.middleware");   //Middleware
-
 
 const {
     getPendingUsers,
@@ -9,10 +7,10 @@ const {
     rejectUser
 } = require("../controllers/admin.controller");
 
-router.get("/pending-users", protect, isAdmin, getPendingUsers);
+router.get("/pending-users", getPendingUsers);
 
-router.patch("/approve/:id", protect, isAdmin, approveUser);
+router.patch("/approve/:id", approveUser);
 
-router.patch("/reject/:id", protect, isAdmin, rejectUser);
+router.patch("/reject/:id", rejectUser);
 
 module.exports = router;
