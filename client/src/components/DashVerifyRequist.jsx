@@ -1,6 +1,10 @@
 import axios from 'axios';
 import { useEffect } from 'react';
 import { useState} from 'react'
+import Sidebar from './Sidebar';
+import { HiUserAdd, HiAcademicCap, HiUserCircle } from "react-icons/hi";
+import { MdOutlinePendingActions } from "react-icons/md";
+
 
 function DashVerifyRequist() {
     const [users, setUsers] = useState([]);
@@ -51,18 +55,21 @@ function DashVerifyRequist() {
     const educationals = users.filter((user) => user.role === "admin");
 
     return (
-
-        <main className="min-h-screen bg-gray-50 p-6">
+            <div className='flex min-h-screen'>
+            <Sidebar />
+        <main className="flex-1 bg-gray-50 p-6">
             <div className="max-w-7xl mx-auto">
 
             <div className="flex items-center justify-between mb-8">
-                <div>
-                <h1 className="text-2xl font-semibold text-gray-800">
-                    Registration Requests
-                </h1>
+                <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-blue-50">
+                        <HiUserAdd className="text-blue-700" size={22} />
+                    </div>
+                    <h1 className="text-2xl font-semibold text-gray-800">Registration Requests</h1>
                 </div>
 
                 <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-4 py-2 text-sm text-gray-500">
+                <MdOutlinePendingActions size={20}/>
                 <span>Pending Review</span>
                 <span className="bg-yellow-100 text-yellow-700 text-xs font-medium rounded-full px-2 py-0.5 border border-yellow-200">
                     {users.length}
@@ -72,16 +79,16 @@ function DashVerifyRequist() {
 
             <div className="grid lg:grid-cols-2 gap-8">
 
+                    {/*Student */}
                 <div>
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="font-semibold text-gray-800 text-lg">
-                    Students
+                    <h2 className="flex font-semibold text-gray-800 text-lg"><HiAcademicCap size={27} style={{ color: "#185FA5" }} />
+                    Students 
                     </h2>
-
-                    {/*Student */}
                     <span className="bg-blue-100 text-blue-700 text-xs font-medium rounded-full px-3 py-1">
                     {students.length}
                     </span>
+                    
                 </div>
 
                 <div className="space-y-3">
@@ -125,7 +132,7 @@ function DashVerifyRequist() {
                 {/* Educational */}
                 <div>
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="font-semibold text-gray-800 text-lg">
+                    <h2 className="flex font-semibold text-gray-800 text-lg"><HiUserCircle size={28} style={{ color: "#A32D2D" }} />
                     Educational
                     </h2>
 
@@ -182,6 +189,7 @@ function DashVerifyRequist() {
 
             </div>
         </main>
+        </div>
         );
 
 }

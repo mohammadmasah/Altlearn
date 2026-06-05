@@ -4,6 +4,7 @@ import Login from "./components/Login";
 import Home from "./components/Home";
 import Verify from './components/Verify';
 import DashVerifyRequist from "./components/DashVerifyRequist";
+import Sidebar from './components/Sidebar'
 
 function App() {
 
@@ -15,9 +16,9 @@ function App() {
         <Route path = '/home' element={<Home />} />
         <Route path = '/verify' element={<Verify />} />
         <Route path = '/dashverifyrequist' element={<DashVerifyRequist />} />
-
-        
+        <Route path = '/Sidebar' element={<Sidebar />} />
       </Routes>
+      
     </BrowserRouter>
   )
 }
