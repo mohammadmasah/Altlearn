@@ -1,9 +1,10 @@
+import Sidebar from "./Sidebar";
 
 
 export default function AdminDashboard() {
     return (
         <div>
-            <h1>Hello Admin</h1>
+            <Sidebar />
         </div>
     )
 }

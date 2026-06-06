@@ -1,10 +1,19 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { MdGroups, MdDashboard } from "react-icons/md";
 import { SiN8N } from "react-icons/si";
 import { HiAcademicCap } from "react-icons/hi";
 import { CiLogout } from "react-icons/ci";
 
+
 function Sidebar() {
+  const navigate = useNavigate();
+
+  const logout = () => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+
+    navigate("/login")
+  }
   return (
     <aside className="w-64 bg-slate-900 text-white min-h-screen">
     <div className="flex flex-col items-center justify-center py-8 px-6 border-b border-slate-800/60">
@@ -27,54 +36,50 @@ function Sidebar() {
       </div>
 
       <nav className="p-4 space-y-2">
-        <div className="flex">
-          <MdDashboard size={24} className="mt-3"/>
+        <div className="flex py-4 rounded-lg hover:bg-slate-800 gap-2">
+          <MdDashboard size={24} className=""/>
         <Link
           to="/dashboard"
-          className="block px-4 py-3 rounded-lg hover:bg-slate-800"
         >
           Dashboard
         </Link>
         </div>
 
-        <div className="flex">
-            <MdGroups size={24} className="mt-3"/>
+        <div className="flex py-3 rounded-lg hover:bg-slate-800 gap-2">
+            <MdGroups size={24} />
           <Link
-            to="/dashverifyrequist"
-            className="block px-4 py-3 rounded-lg hover:bg-slate-800"
+            to="/admin/dashverifyrequist"
+            className=""
           >
             Approval System
           </Link>
         </div>
 
 
-        <div className="flex">
-          <SiN8N size={24} className="mt-3"/>
+        <div className="flex py-3 rounded-lg hover:bg-slate-800 gap-3">
+          <SiN8N size={24}/>
         <Link
           to="/courses"
-          className="block px-4 py-3 rounded-lg hover:bg-slate-800"
         >
           Courses
         </Link>
         </div>
 
-        <div className="flex">
-          <HiAcademicCap size={24} className="mt-3"/>
+        <div className="flex py-3 rounded-lg hover:bg-slate-800 gap-3">
+          <HiAcademicCap size={24} />
         
         <Link
           to="/students"
-          className="block px-4 py-3 rounded-lg hover:bg-slate-800"
         >
           Students
         </Link>
         </div>
 
-        <div className="flex">
-          <CiLogout size={24} className="mt-3"/>
+        <div className="flex py-3 rounded-lg hover:bg-slate-800 gap-3">
+          <CiLogout size={24} />
         
         <Link
-          to="/login"
-          className="block px-4 py-3 rounded-lg hover:bg-slate-800"
+          to="/login" onClick={logout}
         >
           Loge out
         </Link>

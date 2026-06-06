@@ -55,8 +55,8 @@ const userSchema = new mongoose.Schema(
         
         status: {
             type: String,
-            enum: ["peding", "approved", "rejected"],
-            default: "peding"
+            enum: ["pending", "approved", "rejected"],
+            default: "pending"
         }
     },
 
