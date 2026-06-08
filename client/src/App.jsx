@@ -6,6 +6,7 @@ import Home from "./components/Home";
 import AdminDashboard from "./components/AdminDashboard";
 import StudentDashboard from "./components/StudentDashboard";
 import DashVerifyRequist from "./components/DashVerifyRequist";
+import Courses from './components/Courses'
 
 import Verify from './components/Verify';
 
@@ -43,6 +44,11 @@ function App() {
         <Route path="/student/dashboard" element={
           <ProtectedRoute requiredRole="student">
             <StudentDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/courses" element={
+          <ProtectedRoute requiredRole="admin">
+            <Courses />
           </ProtectedRoute>
         } />
 

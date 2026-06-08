@@ -59,7 +59,7 @@ function Sidebar() {
         <div className="flex py-3 rounded-lg hover:bg-slate-800 gap-3">
           <SiN8N size={24}/>
         <Link
-          to="/courses"
+          to="/admin/courses"
         >
           Courses
         </Link>
