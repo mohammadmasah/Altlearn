@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Sidebar from "./Sidebar";
 import axios from "axios";
 
@@ -9,6 +9,7 @@ function Courses() {
   const [imageUrl, setImageUrl] = useState("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [courses, setCourses] = useState([]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,7 +33,11 @@ function Courses() {
       );
 
       setStatus(res.data.message);
-      setError("");
+      setCourses((prev)=> [
+        ...prev, res.data.course
+      ]);
+      console.log(res.data.message);
+      
 
       setTitle("");
       setDescription("");
@@ -42,6 +47,53 @@ function Courses() {
       setError(error.response?.data?.message || "Something went wrong");
     }
   };
+
+useEffect(() => {
+  const fetchCourses = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await axios.get("/api/courses", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      setCourses(res.data.courses);
+      setError("");
+    } catch (error) {
+      setError(error.response?.data?.message || "Failed to load courses");
+    }
+  };
+
+  fetchCourses();
+}, []);
+
+  const handleClickDelete = async(id) => {
+    const adminConfirmed = window.confirm("Are you sure you want to delete this course?");
+
+    if (!adminConfirmed) {
+      console.log("Delete operation canceled by Admin");
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("token");
+      const res = await axios.delete(`/api/courses/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      console.log(res.data.message);
+      setStatus("Course deleted successfully");
+
+      setCourses((prev) =>
+      prev.filter((course) => course._id !==id))
+    } catch (error) {
+      setError(error.response?.data?.message || "Failed to delete course");
+      
+    }
+  }
 
   return (
     <div className="flex min-h-screen">
@@ -79,10 +131,25 @@ function Courses() {
           <button type="submit">
             Create Course
           </button>
-
           {status && <p>{status}</p>}
           {error && <p>{error}</p>}
         </form>
+        <div>
+          {courses.map((course) => {
+            return(
+            <div key={course._id}>
+              <h3>{course.title}</h3>
+              <p>{course.description}</p>
+              <p>{course.category}</p>
+              <p>{course.imageUrl}</p>
+              <button onClick={() => handleClickDelete(course._id)}>Delete Course</button>
+            </div>
+            );
+          })}
+          {courses.length === 0 && (
+            <p>No courses found</p>
+          )}
+        </div>
       </main>
     </div>
   );
