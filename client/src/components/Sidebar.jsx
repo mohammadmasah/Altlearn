@@ -39,7 +39,7 @@ function Sidebar() {
         <div className="flex py-4 rounded-lg hover:bg-slate-800 gap-2">
           <MdDashboard size={24} className=""/>
         <Link
-          to="/dashboard"
+          to="/admin/dashboard"
         >
           Dashboard
         </Link>

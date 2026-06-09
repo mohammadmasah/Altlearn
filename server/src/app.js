@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require ("express");
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/auth.routes');
+const userRoutes = require('./routes/user.routes');
 const courseRoutes = require("./routes/course.routes");
 const lessonRoutes = require("./routes/lesson.routes");
 const quizRoutes = require("./routes/quiz.routes");
@@ -15,6 +16,7 @@ connectDB();
 
 // Routes...
 app.use('/api/auth', authRoutes);
+app.use('/api/user', userRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/lessons", lessonRoutes);
 app.use("/api/quizzes", quizRoutes);
