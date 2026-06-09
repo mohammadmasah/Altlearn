@@ -1,9 +1,9 @@
 const Course = require("../models/Course");
 
- 
+//  Create cours
 const createCourse = async (req, res) => {
     try {
-        const {title, description, category, imageUrl} = req.body;
+        const { title, description, category, imageUrl } = req.body;
 
         const course = await Course.create({
             title,
@@ -17,11 +17,11 @@ const createCourse = async (req, res) => {
             course,
         });
     } catch (error) {
-        res.status(500).json({message: "Server error", error: error.message});
+        res.status(500).json({ message: "Server error", error: error.message });
     }
 };
 
-
+// Get all cours
 const getAllCourses = async (req, res) => {
     try {
         const courses = await Course.find();
@@ -31,8 +31,43 @@ const getAllCourses = async (req, res) => {
             courses,
         });
     } catch (error) {
-        res.status(500).json({message: "Server error", error: error.message});
+        res.status(500).json({ message: "Server error", error: error.message });
     }
 };
 
-module.exports = { createCourse, getAllCourses };
+// Edit cours
+const editCours = async (req, res) => {
+    try {
+        const { title, description, category, imageUrl } = req.body;
+
+        const cours = await Course.findByIdAndUpdate(req.params.id,
+            { title, description, category, imageUrl },
+            { new: true }
+        );
+
+        if (!cours) {
+            return res.status(404).json({ message: "Cours not found" })
+        }
+
+        res.status(200).json({ message: "Cours updated" })
+    } catch (error) {
+        return res.status(500).json({ message: "Server error", error: error.message });
+    }
+}
+
+// Delete cours
+const deleteCours = async (req, res) => {
+    try {
+        const cours = await Course.findByIdAndDelete(req.params.id);
+
+        if (!cours) {
+            return res.status(404).json({ message: "Cours does not exist" });
+        }
+
+        res.status(200).json({ message: "Cours delated" })
+    } catch (error) {
+        return res.status(500).json({ messsage: "Server error", error: error.message });
+    }
+}
+
+module.exports = { createCourse, getAllCourses, editCours, deleteCours };

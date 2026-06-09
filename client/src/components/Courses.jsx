@@ -76,7 +76,7 @@ useEffect(() => {
     const handleClickEdit = async (id) => {
       try {
         const token = localStorage.getItem("token");
-        const res = await axios.put(`/api/courses/${id}`, {
+        const res = await axios.patch(`/api/courses/${id}`, {
           title,
           description,
           category,
