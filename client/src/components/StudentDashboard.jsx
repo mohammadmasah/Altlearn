@@ -1,9 +1,9 @@
-
-
-export default function StudentDashboard() {
+function StudentDashboard() {
     return (
         <div>
-            <h1>Hello student</h1>
+            <h1>Hello</h1>
         </div>
     )
 }
+
+export default StudentDashboard;

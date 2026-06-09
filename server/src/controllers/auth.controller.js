@@ -53,7 +53,7 @@ const login = async (req, res) => {
 
         const isMatch = await user.comparePassword(password);
         if (!isMatch) {
-            res.status(400).json({ message: "Invalid password" })
+            return res.status(400).json({ message: "Invalid password" })
         }
 
         if (user.status !== "approved") {

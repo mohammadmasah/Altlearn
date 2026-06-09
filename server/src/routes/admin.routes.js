@@ -4,13 +4,26 @@ const router = express.Router();
 const {
     getPendingUsers,
     approveUser,
-    rejectUser
+    rejectUser,
+    importStudents,
+    getApprovedStudents,
 } = require("../controllers/admin.controller");
 
-router.get("/pending-users", getPendingUsers);
+const {protect, isAdmin} = require("../middleware/auth.middleware");
 
-router.patch("/approve/:id", approveUser);
 
-router.patch("/reject/:id", rejectUser);
+router.get("/pending-users", protect, isAdmin, getPendingUsers); 
+
+router.get("/students", protect, isAdmin, getApprovedStudents);
+
+// router.patch("/users/approve/:id", protect, isAdmin, approveUser);
+
+// router.patch("/users/reject/:id", protect, isAdmin, rejectUser);
+
+router.patch("/approve/:id", protect, isAdmin, approveUser);
+
+router.patch("/reject/:id", protect, isAdmin, rejectUser);
+
+router.post("/import-students", protect, isAdmin, importStudents);
 
 module.exports = router;
