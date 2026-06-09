@@ -10,10 +10,13 @@ function Courses() {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [courses, setCourses] = useState([]);
+  const [editingCourse, setEditingCourse] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    if (editingCourse) {
+      await handleClickEdit(editingCourse);
+    } else {
     try {
       const token = localStorage.getItem('token');
 
@@ -46,6 +49,7 @@ function Courses() {
     } catch (error) {
       setError(error.response?.data?.message || "Something went wrong");
     }
+    }
   };
 
 useEffect(() => {
@@ -68,6 +72,40 @@ useEffect(() => {
 
   fetchCourses();
 }, []);
+
+    const handleClickEdit = async (id) => {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await axios.put(`/api/courses/${id}`, {
+          title,
+          description,
+          category,
+          imageUrl,
+        }, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setStatus("Courses updated succesfully");
+        setCourses((prev) =>
+        prev.map((course) => course._id === id ? res.data.course: course)
+      );
+      setEditingCourse(null);
+      setTitle("");
+      setDescription("");
+      setCategory("");
+      setImageUrl("");
+
+      } catch (error) {
+        setError(error.response?.data?.message || "Failed to update course");
+      }
+
+    }
+    const startEdit = (course) => {
+      setEditingCourse(course._id);
+      setTitle(course.title);
+      setDescription(course.description);
+      setCategory(course.category);
+      setImageUrl(course.imageUrl);
+    };
 
   const handleClickDelete = async(id) => {
     const adminConfirmed = window.confirm("Are you sure you want to delete this course?");
@@ -129,7 +167,7 @@ useEffect(() => {
           />
 
           <button type="submit">
-            Create Course
+            {editingCourse ? "Update Course" : "Create Course"}
           </button>
           {status && <p>{status}</p>}
           {error && <p>{error}</p>}
@@ -143,6 +181,7 @@ useEffect(() => {
               <p>{course.category}</p>
               <p>{course.imageUrl}</p>
               <button onClick={() => handleClickDelete(course._id)}>Delete Course</button>
+              <button onClick={() => startEdit(course)}>Edit Course</button>
             </div>
             );
           })}
