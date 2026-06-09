@@ -138,40 +138,64 @@ useEffect(() => {
     <div className="flex min-h-screen">
       <Sidebar />
 
-      <main className="flex-1 p-6 bg-gray-50">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
+      <main className="flex-1 p-6 bg-gray-50 justify-between items-center">
+        <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-2xl font-semibold" >Course Management</h1>
+          <p className="text-sm text-gray-500">Create, update and manage courses</p>
+        </div>
+        <div className="bg-white border border-gray-200 rounded-lg px-4 py-2">
+          <span className="text-sm text-gray-500">Total Courses</span>
+          <span className="ml-2 bg-blue-100 px-2 py-1 rounded-full text-xs">{courses.length}</span>
+        </div>
+        </div>
+        <form onSubmit={handleSubmit} 
+        className="bg-white border border-gray-200 rounded-xl p-6 max-w-xl shadow-sm space-y-4">
+          <h2 className="text-xl font-semibold text-gray-800">{editingCourse ? "Update Course" : "Create New Course"}</h2>
           <input
             type="text"
             placeholder="Title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
 
-          <input
+            <select
             type="text"
-            placeholder="Category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-          />
+            className="w-full border border-gray-300 text-gray-500 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Select Category</option>
+              <option value="Tech">Tech</option>
+              <option value="Culture">Culture</option>
+              <option value="First Aid">First Aid</option>
+              <option value="Other">Other</option>
+            </select>
 
           <textarea
             placeholder="Description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-3 focus:ring-blue-500"
           />
 
           <input
-            type="text"
+            type="file"
             placeholder="Image URL"
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
+            className="border rounded-lg border-gray-300 text-sm text-gray-500
+            file:mr-4 file:py-2 file:px-4 file:rounded-l-lg file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100
+            file:border-0"
           />
 
-          <button type="submit">
+          <button type="submit"
+          className="w-full border bg-blue-600 border-none text-white py-2 rounded-lg hover:bg-blue-700 transition">
             {editingCourse ? "Update Course" : "Create Course"}
           </button>
-          {status && <p>{status}</p>}
-          {error && <p>{error}</p>}
+          {status && <p className="text-gray-600 text-sm font-medium">{status}</p>}
+          {error && <p className="text-red-600 text-sm font-medium">{error}</p>}
         </form>
         <div>
           {courses.map((course) => {
