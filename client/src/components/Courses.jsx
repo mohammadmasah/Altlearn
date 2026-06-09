@@ -16,6 +16,7 @@ function Courses() {
     e.preventDefault();
     if (editingCourse) {
       await handleClickEdit(editingCourse);
+      return;
     } else {
     try {
       const token = localStorage.getItem('token');
@@ -34,8 +35,8 @@ function Courses() {
           },
         }
       );
-
       setStatus(res.data.message);
+      
       setCourses((prev)=> [
         ...prev, res.data.course
       ]);
