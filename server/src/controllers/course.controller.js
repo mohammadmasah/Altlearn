@@ -1,4 +1,5 @@
 const Course = require("../models/Course");
+const { findById } = require("../models/User");
 
 //  Create cours
 const createCourse = async (req, res) => {
@@ -35,6 +36,21 @@ const getAllCourses = async (req, res) => {
     }
 };
 
+// Get cours by id
+const getCours = async (req, res) => {
+    try {
+        const cours = await Course.findById(req.params.id)
+
+        if (!cours) {
+            return res.status(404).json({ message: "Cours not found" });
+        }
+
+        res.status(200).json({ message: "Cours retourned", cours });
+    } catch (error) {
+        return res.status(500).json({ message: "Server error", error: error.message });
+    };
+}
+
 // Edit cours
 const editCours = async (req, res) => {
     try {
@@ -70,4 +86,4 @@ const deleteCours = async (req, res) => {
     }
 }
 
-module.exports = { createCourse, getAllCourses, editCours, deleteCours };
+module.exports = { createCourse, getAllCourses, getCours, editCours, deleteCours };
