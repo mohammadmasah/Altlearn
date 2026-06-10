@@ -39,7 +39,7 @@ export default function StudentDashboard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          {/* <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {stats.map((stat) => {
               const Icon = stat.icon;
               return (
@@ -52,7 +52,7 @@ export default function StudentDashboard() {
                 </div>
               );
             })}
-          </div>
+          </div> */}
 
         </div>
       </main>
