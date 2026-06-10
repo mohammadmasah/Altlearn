@@ -8,6 +8,7 @@ const lessonRoutes = require("./routes/lesson.routes");
 const quizRoutes = require("./routes/quiz.routes");
 const attemptRoutes = require("./routes/attempt.routes");
 const adminRoutes = require("./routes/admin.routes");
+const progressRoutes = require("./routes/progress.routes");
 
 const app = express();
 app.use(express.json());
@@ -22,6 +23,7 @@ app.use("/api/lessons", lessonRoutes);
 app.use("/api/quizzes", quizRoutes);
 app.use("/api/attempts", attemptRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/progress", progressRoutes);
 
 
 
