@@ -10,6 +10,7 @@ export default function StudentCours() {
   const token = localStorage.getItem("token");
 
   const [courses, setCourses] = useState([]);
+  const [courseProgress, setCourseProgress] = useState({});
 
   const navigate = useNavigate();
 
@@ -17,17 +18,38 @@ export default function StudentCours() {
     navigate(`/student/cours/${courseId}/lessons`)
   }
 
-  useEffect(() => {
-
-    const fetchCourses = async () => {
-      const res = await axios.get('/api/courses/my-courses',
+  const fetchProgress = async (courseId) => {
+    try {
+      const res = await axios.get(`/api/progress/${courseId}`,
         { headers: { Authorization: `Bearer ${token}` } }
       )
+      setCourseProgress(prev => ({
+        ...prev,
+        [courseId]: res.data.progress
+          ? Math.round((res.data.progress.completedLessons.length / res.data.progress.totalLessons) * 100)
+          : 0
+      }));
 
-      setCourses(res.data.courses)
+    } catch (error) {
+      console.error("Eurreur lors de la récuperation de la progression");
     }
+  }
+
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      const res = await axios.get('/api/courses/my-courses', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const fetchedCourses = res.data.courses;
+      setCourses(fetchedCourses);
+
+      fetchedCourses.forEach(course => fetchProgress(course._id));
+    };
     fetchCourses();
   }, []);
+
+
 
   return (
     <div className="flex min-h-screen bg-slate-50 font-sans antialiased">
@@ -92,12 +114,12 @@ export default function StudentCours() {
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs font-semibold">
                       <span className="text-slate-500">Progression</span>
-                      <span className="text-indigo-600">{course.progress}%</span>
+                      <span>{courseProgress[course._id] ?? 0}%</span>
                     </div>
                     <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                       <div
                         className="bg-linear-to-r from-blue-500 to-indigo-600 h-full rounded-full transition-all duration-500"
-                        style={{ width: `${course.progress}%` }}
+                        style={{ width: `${courseProgress[course._id] ?? 0}%` }}
                       />
                     </div>
                   </div>
