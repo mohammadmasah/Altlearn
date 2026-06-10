@@ -54,7 +54,7 @@ function App() {
 
         {/* Student routes */}
         <Route path="/student/dashboard" element={
-          <ProtectedRoute requiredRole="student">
+          <ProtectedRoute requiredRole="student" isFirstLogin="true">
             <StudentDashboard />
           </ProtectedRoute>
         } />
