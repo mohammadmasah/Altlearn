@@ -52,7 +52,7 @@ function App() {
             <Courses />
           </ProtectedRoute>
         } />
-        <Route path="/admin/lesson" element={
+        <Route path="/admin/courses/:courseId/lessons" element={
           <ProtectedRoute requiredRole="admin">
             <Lesson />
           </ProtectedRoute>

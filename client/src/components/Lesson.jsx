@@ -1,9 +1,12 @@
 import axios from "axios";
 import { useState } from "react";
 import { useParams } from 'react-router-dom'
+import Sidebar from './Sidebar'
+import { IoCreateOutline } from "react-icons/io5";
 
 function Lesson() {
     const { courseId } = useParams();
+    console.log("courseId:", courseId);
     const [title, setTitle] = useState("");
     const [htmlContent, setHtmlContent] = useState("");
     const [availableFrom, setAvalibleForm] = useState("");
@@ -17,7 +20,7 @@ function Lesson() {
         setStatus("");
         try {
             const token = localStorage.getItem("token");
-            const res = await axios.post(`/api/lessons/`,
+            const res = await axios.post(`/api/lessons`,
                 {
                     title,
                     htmlContent,
@@ -41,23 +44,32 @@ function Lesson() {
         }
     }
     return(
-        <main>
-        <h1>Hello</h1>
-        <p>{status}</p>
-        <p>{error}</p>
+        <div className="flex min-h-screen">
+            <Sidebar />
+        <main className="flex-1 p-6 bg-gray-50 justify-between items-center ">
+        <div className="flex items-center gap-3">
+          <IoCreateOutline className="text-blue-500" size={25} />
+          <h1 className="text-2xl font-semibold" >Course Management</h1>
+        </div>
         <div>
-                
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit}
+            className="bg-white border border-gray-200 rounded-xl p-6 max-w-2xl mx-auto shadow-sm space-y-4">
                 <input type="text" value={title} placeholder="Title" onChange={(e) => setTitle(e.target.value)}
-                className="border border-blue-600 text-black"/>
-                <input type="text" placeholder="htmlContent" value={htmlContent} onChange={(e) => setHtmlContent(e.target.value)}/>
-                <input type="date" value={availableFrom} onChange={(e) => setAvalibleForm(e.target.value)} />
-                <input type="number" value={order} placeholder="number" onChange={(e) => setOrder(e.target.value)} />
-                <button type="submit">send</button>
-            </form>
+                 className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                <textarea type="text" placeholder="Lesson Content" value={htmlContent} onChange={(e) => setHtmlContent(e.target.value)}
+                 className="pb-40 w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                <input type="datetime-local" value={availableFrom} onChange={(e) => setAvalibleForm(e.target.value)} 
+                 className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                <input type="number" value={order} placeholder="number" onChange={(e) => setOrder(e.target.value)} 
+                 className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                <button type="submit"
+                className="flex items-center gap-3 justify-center w-full border bg-blue-600 border-none text-white py-2 rounded-lg hover:bg-blue-700 transition">send</button>
+                {status && <p className="text-gray-600 text-sm font-medium">{status}</p>}
+                {error && <p className="text-red-600 text-sm font-medium">{error}</p>}
+            </form> 
         </div>
         </main>
-        
+        </div>
     )
 }
 export default Lesson;

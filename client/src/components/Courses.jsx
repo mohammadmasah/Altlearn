@@ -233,7 +233,7 @@ useEffect(() => {
 
                 </button>
               </div>
-              <button onClick={() => navigate(`/admin/courses/${course._id}/create-lesson`)}
+              <button onClick={() => navigate(`/admin/courses/${course._id}/lessons`)}
                className="w-full items-center justify-center gap-2 border border-green-500 text-green-600 py-2 rounded-lg hover:bg-green-600 hover:text-white transition mt-3">Create Lessons</button>
             </div>
             );
