@@ -1,30 +1,23 @@
 import React from "react";
 import SidebarStudent from "./SidebarStudent";
+import ChangePasswordModal from "./ChangePasswordModal";
 import { Link } from "react-router-dom";
 import { HiAcademicCap, HiClock, HiCheckCircle, HiArrowRight, HiCalendar } from "react-icons/hi";
 import { SiN8N } from "react-icons/si";
 
 export default function StudentDashboard() {
-  // Récupération sécurisée pour éviter les erreurs de rendu initial
-  const user = JSON.parse(localStorage.getItem("user")) || { firstname: "Étudiant" };
+  const user = JSON.parse(localStorage.getItem("user"));
   const token = localStorage.getItem("token");
 
-  // Données factices pour dynamiser le tableau de bord
-  const stats = [
-    { id: 1, label: "Cours inscrits", value: "3", icon: HiAcademicCap, color: "text-blue-500 bg-blue-50" },
-    { id: 2, label: "Heures apprises", value: "14.5h", icon: HiClock, color: "text-indigo-500 bg-indigo-50" },
-    { id: 3, label: "Certificats", value: "1", icon: HiCheckCircle, color: "text-emerald-500 bg-emerald-50" },
-  ];
+  const stats = [];
 
-  const upcomingDeadlines = [
-    { id: 1, title: "Quiz : Les bases de Node.js", date: "Demain à 23:59", course: "Backend" },
-    { id: 2, title: "Projet final : Maquette Tailwind", date: "Dans 3 jours", course: "Frontend" },
-  ];
+  const upcomingDeadlines = [];
 
   return (
     <div className="flex min-h-screen bg-slate-50 font-sans antialiased">
-      {/* Sidebar de gauche */}
+      <ChangePasswordModal />
       <SidebarStudent />
+
 
       {/* Contenu Principal du Dashboard */}
       <main className="flex-1 p-8 lg:p-12 overflow-y-auto">
