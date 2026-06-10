@@ -114,4 +114,18 @@ const assignStudent = async (req, res) => {
     }
 }
 
-module.exports = { createCourse, getAllCourses, getCours, editCours, deleteCours, assignStudent };
+// Get user courses
+const getStudentCourses = async (req, res) => {
+
+    try {
+        const courses = await Course.find({
+            cohorts: req.user.id
+        });
+
+        res.status(200).json({ courses });
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message })
+    }
+}
+
+module.exports = { createCourse, getAllCourses, getCours, editCours, deleteCours, assignStudent, getStudentCourses };

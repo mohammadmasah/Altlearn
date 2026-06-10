@@ -10,6 +10,7 @@ import Courses from './components/Courses'
 import StudentCours from "./components/StudentCours";
 
 import Verify from './components/Verify';
+import LessonPage from "./components/LessonPage";
 
 function App() {
 
@@ -62,6 +63,12 @@ function App() {
         <Route path="/student/cours" element={
           <ProtectedRoute requiredRole="student">
             <StudentCours />
+          </ProtectedRoute>
+        } />
+
+        <Route path="/student/cours/:courseId/lessons" element={
+          <ProtectedRoute requiredRole="student">
+            <LessonPage />
           </ProtectedRoute>
         } />
 
