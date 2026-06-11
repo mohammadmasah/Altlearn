@@ -29,7 +29,12 @@ const ProgressSchema = new mongoose.Schema(
         totalLessons: {
             type: Number,
             required: true
-        }
+        },
+
+        completed : {
+            type: Boolean,
+            default: false
+        },
     },
 
     {

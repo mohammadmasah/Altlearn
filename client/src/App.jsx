@@ -11,6 +11,7 @@ import Lesson from './components/Lesson'
 import StudentCours from "./components/StudentCours";
 import StudentList from "./components/StudentList";
 
+import CompletedCours from "./components/CompletedCours";
 import Verify from './components/Verify';
 import LessonPage from "./components/LessonPage";
 
@@ -56,6 +57,9 @@ function App() {
         <Route path="/admin/students" element={
           <ProtectedRoute requiredRole="admin">
             <StudentList />
+        <Route path="/admin/courses/:courseId/lessons" element={
+          <ProtectedRoute requiredRole="admin">
+            <Lesson />
           </ProtectedRoute>
         } />
 
@@ -79,11 +83,14 @@ function App() {
             <LessonPage />
           </ProtectedRoute>
         } />
-        <Route path="/admin/courses/:courseId/lessons" element={
-          <ProtectedRoute requiredRole="admin">
-            <Lesson />
+
+        <Route path="/student/cours/:courseId/completed" element={
+          <ProtectedRoute requiredRole="student">
+            <CompletedCours />
           </ProtectedRoute>
         } />
+  
+
 
       </Routes>
 
