@@ -68,7 +68,7 @@ const getLesson = async (req, res) => {
 const getCoursLessons = async (req, res) => {
     try {
         const lessons = await Lesson.find({
-            courseId: req.params.id
+            courseId: req.params.courseId
         });
 
         return res.status(200).json({ lessons });
@@ -76,6 +76,25 @@ const getCoursLessons = async (req, res) => {
         return res.status(500).json({ message: "Server error", error: error.message })
     }
 }
+// Update lesson
+const updateLesson = async (req, res) => {
+    try {
+        const { title, htmlContent, availableFrom, order } = req.body;
 
+        const lesson = await Lesson.findByIdAndUpdate(
+            req.params.id,
+            { title, htmlContent, availableFrom, order },
+            { new: true }
+        );
 
-module.exports = { createLesson, getLesson, getCoursLessons };
+        if (!lesson) {
+            return res.status(404).json({ message: "Lesson not found" });
+        }
+
+        res.status(200).json({ message: "Lesson updated", lesson });
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
+module.exports = { createLesson, getLesson, getCoursLessons, updateLesson };
