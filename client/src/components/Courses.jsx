@@ -205,7 +205,7 @@ useEffect(() => {
           {status && <p className="text-gray-600 text-sm font-medium">{status}</p>}
           {error && <p className="text-red-600 text-sm font-medium">{error}</p>}
         </form>
-        <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-6 mt-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-1 gap-6 mt-8">
           {courses.map((course) => {
             return(
             <div key={course._id}
