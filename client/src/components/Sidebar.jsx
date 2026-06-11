@@ -69,7 +69,7 @@ function Sidebar() {
           <HiAcademicCap size={24} />
         
         <Link
-          to="/students"
+          to="/student/dashboard"
         >
           Students
         </Link>
