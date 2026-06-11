@@ -65,7 +65,7 @@ const editCours = async (req, res) => {
             return res.status(404).json({ message: "Cours not found" })
         }
 
-        res.status(200).json({ message: "Cours updated" })
+        res.status(200).json({ message: "Cours updated" , course: cours})
     } catch (error) {
         return res.status(500).json({ message: "Server error", error: error.message });
     }
