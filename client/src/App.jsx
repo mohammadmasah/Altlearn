@@ -7,6 +7,7 @@ import AdminDashboard from "./components/AdminDashboard";
 import StudentDashboard from "./components/StudentDashboard";
 import DashVerifyRequist from "./components/DashVerifyRequist";
 import Courses from './components/Courses'
+import Lesson from './components/Lesson'
 import StudentCours from "./components/StudentCours";
 
 import Verify from './components/Verify';
@@ -71,7 +72,11 @@ function App() {
             <LessonPage />
           </ProtectedRoute>
         } />
-
+        <Route path="/admin/courses/:courseId/lessons" element={
+          <ProtectedRoute requiredRole="admin">
+            <Lesson />
+          </ProtectedRoute>
+        } />
 
       </Routes>
 
