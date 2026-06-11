@@ -96,5 +96,19 @@ const updateLesson = async (req, res) => {
         res.status(500).json({ message: "Server error", error: error.message });
     }
 };
+// Delete Lessons
+const deleteLesson = async (req, res) => {
+    try {
+        const lesson = await Lesson.findByIdAndDelete(req.params.id);
 
-module.exports = { createLesson, getLesson, getCoursLessons, updateLesson };
+        if (!lesson) {
+            return res.status(404).json({ message: "Lesson not found" });
+        }
+
+        res.status(200).json({ message: "Lesson deleted" });
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
+module.exports = { createLesson, getLesson, getCoursLessons, updateLesson, deleteLesson };
