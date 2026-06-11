@@ -75,7 +75,8 @@ const login = async (req, res) => {
                 firstname: user.firstname,
                 lastname: user.lastname,
                 email: user.email,
-                role: user.role
+                role: user.role,
+                isFirstLogin: user.isFirstLogin
             }
         })
     } catch (error) {
