@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, Navigate, useNavigate } from "react-router-dom";
 import { HiArrowLeft, HiArrowRight, HiChevronLeft, HiPlay, HiCheckCircle } from "react-icons/hi2";
 
 export default function LessonPage() {
@@ -10,6 +10,8 @@ export default function LessonPage() {
     const [lessons, setLessons] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [loading, setLoading] = useState(true);
+
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchLessons = async () => {
@@ -41,27 +43,34 @@ export default function LessonPage() {
 
 
     // Progress
-    const saveProgress = async (newIndex) => {
+    const saveProgress = async (newIndex, lessonId) => {
         try {
             await axios.post(`/api/progress/${courseId}`,
                 {
                     lastLessonIndex: newIndex,
-                    lessonId: lessons[newIndex]._id,
+                    lessonId,
                     totalLessons: lessons.length
                 },
-                {
-                    headers: { Authorization: `Bearer ${token}` }
-                });
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
         } catch (error) {
-            console.error("Eurreur lors de la sauvegarde de la progression");
+            console.error("Erreur lors de la sauvegarde de la progression");
         }
     };
 
     // Handle next/prev
     const handleNext = () => {
+        const finishedLessonId = lessons[currentIndex]._id;
+
+        if (currentIndex === lessons.length - 1) {
+            saveProgress(currentIndex, finishedLessonId);
+            navigate(`/student/cours/${courseId}/completed`);
+            return;
+        }
+
         const newIndex = currentIndex + 1;
         setCurrentIndex(newIndex);
-        saveProgress(newIndex);
+        saveProgress(newIndex, finishedLessonId);
     };
 
     const handlePrev = () => {
@@ -156,9 +165,7 @@ export default function LessonPage() {
 
                     <button
                         onClick={handleNext}
-                        disabled={currentIndex === lessons.length - 1}
-                        className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-linear-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 disabled:from-slate-300 disabled:to-slate-400 disabled:cursor-not-allowed shadow-md shadow-indigo-500/10 transition-all"
-                    >
+                        className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-linear-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 disabled:from-slate-300 disabled:to-slate-400 disabled:cursor-not-allowed shadow-md shadow-indigo-500/10 transition-all" >
                         {currentIndex === lessons.length - 1 ? "Cours Terminé" : "Suivant"}
                         <HiArrowRight size={16} />
                     </button>

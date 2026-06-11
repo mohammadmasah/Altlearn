@@ -11,8 +11,9 @@ export default function StudentCours() {
 
   const [courses, setCourses] = useState([]);
   const [courseProgress, setCourseProgress] = useState({});
-
+  const [lessonsCount, setLessonsCount] = useState({});
   const navigate = useNavigate();
+
 
   const handleClick = (courseId) => {
     navigate(`/student/cours/${courseId}/lessons`)
@@ -36,6 +37,21 @@ export default function StudentCours() {
   }
 
 
+  const fetchLessons = async (courseId) => {
+    try {
+      const res = await axios.get(`/api/courses/${courseId}/lessons`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setLessonsCount(prev => ({
+        ...prev,
+        [courseId]: res.data.lessons.length
+      }));
+    } catch (error) {
+      console.error("Error", error);
+    }
+  };
+
+
   useEffect(() => {
     const fetchCourses = async () => {
       const res = await axios.get('/api/courses/my-courses', {
@@ -44,8 +60,12 @@ export default function StudentCours() {
       const fetchedCourses = res.data.courses;
       setCourses(fetchedCourses);
 
-      fetchedCourses.forEach(course => fetchProgress(course._id));
+      fetchedCourses.forEach(course => {
+        fetchProgress(course._id);
+        fetchLessons(course._id);
+      });
     };
+
     fetchCourses();
   }, []);
 
@@ -100,13 +120,10 @@ export default function StudentCours() {
                     </h3>
 
                     <div className="flex items-center gap-4 text-xs text-slate-400 mt-3 font-medium">
-                      <div className="flex items-center gap-1">
-                        <HiClock size={14} />
-                        {course.duration}
-                      </div>
+
                       <div className="flex items-center gap-1">
                         <HiAcademicCap size={14} />
-                        {course.lessons} leçons
+                        {lessonsCount[course._id] ?? 0} leçons
                       </div>
                     </div>
                   </div>

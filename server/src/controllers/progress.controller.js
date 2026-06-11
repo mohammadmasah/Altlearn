@@ -23,16 +23,24 @@ const saveProgress = async (req, res) => {
         const progress = await Progress.findOneAndUpdate(
             { studentId: req.user.id, courseId: req.params.courseId },
             {
-                lastLessonIndex, totalLessons,
+                $max: { lastLessonIndex },
+                totalLessons,
                 $addToSet: { completedLessons: lessonId }
             },
             { new: true, upsert: true }
         );
 
+        const isCompleted = progress.completedLessons.length >= progress.totalLessons;
+
+        if (isCompleted !== progress.completed) {
+            progress.completed = isCompleted;
+            await progress.save();
+        }
+
         res.status(200).json({ progress });
 
     } catch (error) {
-        return res.status(500).json({ message: "Server error", error: error.message })
+        return res.status(500).json({ message: "Server error", error: error.message });
     }
 };
 
