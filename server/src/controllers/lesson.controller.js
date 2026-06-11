@@ -1,7 +1,6 @@
-const { json } = require("express");
 const Lesson = require("../models/Lesson");
 const Notification = require("../models/Notification");
-
+                             
 
 const createLesson = async (req, res) => {
     try {
@@ -20,7 +19,7 @@ const createLesson = async (req, res) => {
             lesson,
         });
     } catch (error) {
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({message: "Server error", error: error.message});
     }
 };
 
@@ -30,7 +29,7 @@ const getLesson = async (req, res) => {
         const lesson = await Lesson.findById(req.params.id);
 
         if (!lesson) {
-            return res.status(404).json({ message: "Lesson ain't found" })
+            return res.status(404).json({message: "Lesson ain't found"})
         }
 
         if (lesson.availableFrom && new Date() < new Date(lesson.availableFrom)) {
@@ -60,22 +59,9 @@ const getLesson = async (req, res) => {
             lesson,
         });
     } catch (error) {
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({message: "Server error", error: error.message});
     }
 };
 
-// Get lesson assigned to cours
-const getCoursLessons = async (req, res) => {
-    try {
-        const lessons = await Lesson.find({
-            courseId: req.params.id
-        });
 
-        return res.status(200).json({ lessons });
-    } catch (error) {
-        return res.status(500).json({ message: "Server error", error: error.message })
-    }
-}
-
-
-module.exports = { createLesson, getLesson, getCoursLessons };
+module.exports = {createLesson, getLesson};

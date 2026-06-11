@@ -119,22 +119,17 @@ const updatePassword = async (req, res) => {
     try {
         const { password } = req.body;
 
-        const user = await User.findById(req.params.id);
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
-        }
-
-        const isSame = await bcrypt.compare(password, user.password);
-        if (isSame) {
-            return res.status(400).json({ message: "Le mot de passe doit être différent" });
-        }
-
         const hashedPassword = await bcrypt.hash(password, 10);
-        await User.findByIdAndUpdate(
+
+        const user = await User.findByIdAndUpdate(
             req.params.id,
             { password: hashedPassword, isFirstLogin: false },
             { new: true }
         );
+
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
 
         res.status(200).json({ message: "Password updated" });
 
@@ -142,5 +137,6 @@ const updatePassword = async (req, res) => {
         return res.status(500).json({ message: "Server error", error: error.message });
     }
 };
+
 
 module.exports = { importUsers, getUsers, getUser, deleteUser, updateUser, updatePassword };

@@ -6,12 +6,8 @@ import Home from "./components/Home";
 import AdminDashboard from "./components/AdminDashboard";
 import StudentDashboard from "./components/StudentDashboard";
 import DashVerifyRequist from "./components/DashVerifyRequist";
-import Courses from './components/Courses'
-import Lesson from './components/Lesson'
-import StudentCours from "./components/StudentCours";
 
 import Verify from './components/Verify';
-import LessonPage from "./components/LessonPage";
 
 function App() {
 
@@ -23,11 +19,9 @@ function App() {
         <Route path='/home' element={<Home />} />
         <Route path='/verify' element={<Verify />} />
 
-
-        {/* Protected admin routes */}
         <Route path="/admin/dashboard" element={
           <ProtectedRoute requiredRole="admin">
-
+            
             <AdminDashboard />
           </ProtectedRoute>
         } />
@@ -41,45 +35,20 @@ function App() {
 
         <Route path="/admin/sidebar" element={
           <ProtectedRoute requiredRole="admin">
-
+            
             <AdminDashboard />
           </ProtectedRoute>
         } />
 
-        <Route path="/admin/courses" element={
-          <ProtectedRoute requiredRole="admin">
-            <Courses />
-          </ProtectedRoute>
-        } />
-
-
-
-        {/* Student routes */}
         <Route path="/student/dashboard" element={
-          <ProtectedRoute requiredRole="student">
+          <ProtectedRoute requiredRole="admin">
             <StudentDashboard />
           </ProtectedRoute>
         } />
 
-        <Route path="/student/cours" element={
-          <ProtectedRoute requiredRole="student">
-            <StudentCours />
-          </ProtectedRoute>
-        } />
-
-        <Route path="/student/cours/:courseId/lessons" element={
-          <ProtectedRoute requiredRole="student">
-            <LessonPage />
-          </ProtectedRoute>
-        } />
-        <Route path="/admin/courses/:courseId/lessons" element={
-          <ProtectedRoute requiredRole="admin">
-            <Lesson />
-          </ProtectedRoute>
-        } />
 
       </Routes>
-
+      
     </BrowserRouter>
   )
 }

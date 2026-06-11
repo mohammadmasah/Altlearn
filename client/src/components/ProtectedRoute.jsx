@@ -12,10 +12,6 @@ function ProtectedRoute({ children, requiredRole }) {
         return <Navigate to="/login" />;
     }
 
-    if (user.isFirstLogin === true && location.pathname !== '/student/dashboard') {
-        return <Navigate to="/student/dashboard" />
-    }
-
     return children;
 }
 
