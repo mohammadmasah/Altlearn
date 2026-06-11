@@ -10,17 +10,23 @@ function DashVerifyRequist() {
     const [users, setUsers] = useState([]);
 
     useEffect(() => {
-        const fetchUsers = async() => {
-            const res = await axios.get("/api/admin/pending-users");
-
-            setUsers(res.data);
-        }
+        const fetchUsers = async () => {
+            try {
+                const res = await axios.get("http://localhost:4242/api/admin/pending-users");
+                // it's an array
+                setUsers(Array.isArray(res.data) ? res.data : res.data.users || []);
+            } catch (error) {
+                console.error(error);
+                setUsers([]);
+            }
+        };
         fetchUsers();
     }, []);
 
     const approveUser = async (id) => {
         try {
-            await axios.patch(`/api/admin/approve/${id}`);
+            // await axios.patch(`/api/admin/approve/${id}`);
+            await axios.patch(`http://localhost:4242/api/admin/approve/${id}`, {});
 
             setUsers(
                 users.filter(
@@ -35,8 +41,7 @@ function DashVerifyRequist() {
 
     const rejectUser = async (id) => {
         try {
-            await axios.patch(`/api/admin/reject/${id}`);
-
+            await axios.patch(`http://localhost:4242/api/admin/reject/${id}`, {});
             setUsers(
                 users.filter(
                     (user) => user._id !== id

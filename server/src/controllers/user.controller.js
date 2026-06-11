@@ -143,4 +143,19 @@ const updatePassword = async (req, res) => {
     }
 };
 
-module.exports = { importUsers, getUsers, getUser, deleteUser, updateUser, updatePassword };
+
+// approved student dashboard to student list dashboard
+const getApprovedStudents = async (req, res) => {
+    try {
+        const students = await User.find({
+            status: "approved",
+            role: "student"
+        }).select("-password");
+        res.status(200).json({message: "Approved students", users: students});
+    } catch (error) {
+        return res.status(500).json({message: "Server error", error: error.message});
+    }
+}
+
+
+module.exports = { importUsers, getUsers, getUser, deleteUser, updateUser, updatePassword, getApprovedStudents };

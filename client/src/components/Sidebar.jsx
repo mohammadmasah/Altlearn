@@ -69,7 +69,7 @@ function Sidebar() {
           <HiAcademicCap size={24} />
         
         <Link
-          to="/students"
+          to="/admin/students"
         >
           Students
         </Link>
@@ -81,7 +81,7 @@ function Sidebar() {
         <Link
           to="/login" onClick={logout}
         >
-          Loge out
+          Log out
         </Link>
         </div>
       </nav>

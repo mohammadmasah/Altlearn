@@ -9,6 +9,8 @@ import DashVerifyRequist from "./components/DashVerifyRequist";
 import Courses from './components/Courses'
 import Lesson from './components/Lesson'
 import StudentCours from "./components/StudentCours";
+import StudentList from "./components/StudentList";
+
 import CompletedCours from "./components/CompletedCours";
 import Verify from './components/Verify';
 import LessonPage from "./components/LessonPage";
@@ -52,6 +54,9 @@ function App() {
           </ProtectedRoute>
         } />
 
+        <Route path="/admin/students" element={
+          <ProtectedRoute requiredRole="admin">
+            <StudentList />
         <Route path="/admin/courses/:courseId/lessons" element={
           <ProtectedRoute requiredRole="admin">
             <Lesson />
