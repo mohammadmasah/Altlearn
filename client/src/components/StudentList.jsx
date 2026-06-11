@@ -3,6 +3,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 
+
 const API = "http://localhost:4242/api/user"
 
 
@@ -119,6 +120,7 @@ export default function StudentList() {
             formData.append("file", file)
 
             try {
+                // const res = await axios.post(`${API}import`, formData, {
                 const res = await axios.post(`${API}/import`, formData, {
                     headers: {
                         Authorization: `Bearer ${token}`,
@@ -167,7 +169,7 @@ export default function StudentList() {
 
       <div className="flex-1 p-6">
         <div className="flex items-center justify-between mb-4">
-          <h1 className="text-xl font-semibold text-gray-800">User List</h1>
+          <h1 className="text-5xl font-bold text-gray-800 m-2.5">Student List Dashboard</h1>
           <label className="px-4 py-2 text-sm text-white bg-blue-600 rounded hover:bg-blue-700 cursor-pointer">
             Import CSV
             <input type="file" accept=".csv,.json" onChange={handleCSVImport} className="hidden" />
@@ -183,11 +185,11 @@ export default function StudentList() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-blue-700">
-                  <th className="text-left px-4 py-3 font-semibold text-white border-r border-blue-600">Firstname</th>
-                  <th className="text-left px-4 py-3 font-semibold text-white border-r border-blue-600">Lastname</th>
-                  <th className="text-left px-4 py-3 font-semibold text-white border-r border-blue-600">Email</th>
-                  <th className="text-left px-4 py-3 font-semibold text-white border-r border-blue-600">Role</th>
-                  <th className="text-center px-4 py-3 font-semibold text-white">Action</th>
+                  <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">First Name</th>
+                  <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">Last Name</th>
+                  <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">Email</th>
+                  <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">Role</th>
+                  <th className="text-center px-4 py-3 font-bold text-white">Modification</th>
                 </tr>
               </thead>
               <tbody>

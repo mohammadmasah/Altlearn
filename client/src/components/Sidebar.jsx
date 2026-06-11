@@ -81,7 +81,7 @@ function Sidebar() {
         <Link
           to="/login" onClick={logout}
         >
-          Loge out
+          Log out
         </Link>
         </div>
       </nav>

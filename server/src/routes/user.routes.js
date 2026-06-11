@@ -7,6 +7,7 @@ const { protect, isAdmin } = require("../middleware/auth.middleware");  //Middle
 const upload = multer({ storage: multer.memoryStorage() });
 
 router.post("/import", protect, isAdmin, upload.single("file"), importUsers);
+// router.post("/import", upload.single("file"), importUsers);
 router.get("/", protect, isAdmin, getUsers);
 router.get("/students", getApprovedStudents);
 router.get("/:id", protect, getUser);
