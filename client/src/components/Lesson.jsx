@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import { IoCreateOutline } from "react-icons/io5";
+import ReadMoreParagraph from './ReadMoreParagraph'
 
 function Lesson() {
     const { courseId } = useParams();
@@ -13,9 +14,14 @@ function Lesson() {
     const [status, setStatus] = useState("");
     const [error, setError] = useState("");
     const [lessons, setLessons] = useState([]);
+    const [editingLesson, setEditingLesson] = useState(null);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (editingLesson) {
+            await handleClickEdit(editingLesson);
+            return;
+        }else{
         setError("");
         setStatus("");
         try {
@@ -42,6 +48,7 @@ function Lesson() {
         } catch (error) {
             setError(error.response?.data?.message || "Something went wrong");
         }
+        }
     }
     useEffect(() => {
         const fetchLesson = async() => {
@@ -58,7 +65,40 @@ function Lesson() {
             }
         }
         fetchLesson();
-    });
+    }, [courseId]);
+    const handleClickEdit = async(id) => {
+        try {
+            const token = localStorage.getItem("token");
+            const res = await axios.patch(`/api/lessons/${id}`,{
+                title,
+                htmlContent,
+                availableFrom,
+                order,
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            },
+        );
+        setStatus("Lesson updated succesfully ✅");
+        setLessons((prev) =>
+        prev.map((lessons) => lessons._id === id ? res.data.lesson: lessons)
+    );
+    setTitle("");
+    setAvalibleForm("");
+        } catch (error) {
+            setError(error.response?.data.message || "Failed to update lesson");
+        }
+    }
+    const startEdit = (lesson) => {
+        setEditingLesson(lesson._id);
+        setTitle(lesson.title);
+        setHtmlContent(lesson.htmlContent);
+        setAvalibleForm(lesson.availableFrom || "");
+        setOrder(lesson.order);
+
+    }
     return(
         <div className="flex min-h-screen">
             <Sidebar />
@@ -79,12 +119,13 @@ function Lesson() {
                 <input type="number" value={order} placeholder="number" onChange={(e) => setOrder(e.target.value)} 
                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"/>
                 <button type="submit"
-                className="flex items-center gap-3 justify-center w-full border bg-blue-600 border-none text-white py-2 rounded-lg hover:bg-blue-700 transition">Create Lesson</button>
+                className="flex items-center gap-3 justify-center w-full border bg-blue-600 border-none text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                    <span>{editingLesson ? "Update Lesson" : "Create Lesson"}</span></button>
                 {status && <p className="text-gray-600 text-sm font-medium">{status}</p>}
                 {error && <p className="text-red-600 text-sm font-medium">{error}</p>}
             </form> 
         </div>
-       <div className="grid md:grid-cols-2 gap-6 mt-8">
+       <div className="grid md:grid-cols-1 gap-6 mt-8">
         {lessons.map((lesson) => (
                 <div
                 key={lesson._id}
@@ -100,11 +141,11 @@ function Lesson() {
                     </span>
                 </div>
 
-                <div className="text-gray-600 text-sm line-clamp-4 mb-4">
-                    {lesson.htmlContent}
+                <div className="text-gray-600 text-sm mb-4">
+                   <ReadMoreParagraph text={lesson.htmlContent} />
                 </div>
 
-                <div className="border-t pt-4 flex justify-between items-center">
+                <div className="pt-4 flex justify-between items-center">
                     <div>
                     <p className="text-xs text-gray-500">
                         Available From
@@ -117,7 +158,7 @@ function Lesson() {
                     </div>
 
                     <div className="flex gap-2">
-                    <button
+                    <button onClick={() => startEdit(lesson)}
                         className="px-4 py-2 border border-blue-500 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition"
                     >
                         Edit
