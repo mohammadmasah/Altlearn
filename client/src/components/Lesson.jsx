@@ -4,6 +4,8 @@ import { useParams } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import { IoCreateOutline } from "react-icons/io5";
 import ReadMoreParagraph from './ReadMoreParagraph'
+import { CiEdit } from "react-icons/ci";
+import { MdDeleteOutline } from "react-icons/md";
 
 function Lesson() {
     const { courseId } = useParams();
@@ -103,9 +105,15 @@ function Lesson() {
         <div className="flex min-h-screen">
             <Sidebar />
         <main className="flex-1 p-6 bg-gray-50 justify-between items-center ">
-        <div className="flex items-center gap-3">
-          <IoCreateOutline className="text-blue-500" size={25} />
-          <h1 className="text-2xl font-semibold" >Course Management</h1>
+        <div className="flex justify-between items-center gap-3">
+            <div className="flex">
+                <IoCreateOutline className="text-blue-500" size={25} />
+                <h1 className="text-2xl font-semibold" >Course Management</h1>
+            </div>
+            <div className="bg-white border border-gray-200 rounded-lg px-4 py-2">
+                <span className="text-sm text-gray-500">Total Lessons</span>
+                <span className="ml-2 bg-blue-100 px-2 py-1 rounded-full text-xs">{lessons.length}</span>
+            </div>
         </div>
         <div>
             <form onSubmit={handleSubmit}
@@ -159,15 +167,17 @@ function Lesson() {
 
                     <div className="flex gap-2">
                     <button onClick={() => startEdit(lesson)}
-                        className="px-4 py-2 border border-blue-500 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition"
+                         className="flex flex-1 items-center justify-center gap-2 border border-blue-500 text-blue-600 py-2 px-10 rounded-lg hover:bg-blue-600 hover:text-white transition"
                     >
-                        Edit
+                        <span>Edit</span>
+                        <CiEdit className="text-xl"/>
                     </button>
 
                     <button
-                        className="px-4 py-2 border border-red-500 text-red-600 rounded-lg hover:bg-red-600 hover:text-white transition"
+                        className="flex-1 flex items-center gap-2 justify-center border border-red-500 text-red-500  py-2 px-10 rounded-lg hover:bg-red-600 hover:text-white transition"
                     >
-                        Delete
+                        <span>Delete</span>
+                        <MdDeleteOutline className="text-xl"/>
                     </button>
                     </div>
                 </div>
