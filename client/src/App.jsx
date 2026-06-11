@@ -29,7 +29,6 @@ function App() {
         {/* Protected admin routes */}
         <Route path="/admin/dashboard" element={
           <ProtectedRoute requiredRole="admin">
-
             <AdminDashboard />
           </ProtectedRoute>
         } />
@@ -43,7 +42,6 @@ function App() {
 
         <Route path="/admin/sidebar" element={
           <ProtectedRoute requiredRole="admin">
-
             <AdminDashboard />
           </ProtectedRoute>
         } />
@@ -57,6 +55,9 @@ function App() {
         <Route path="/admin/students" element={
           <ProtectedRoute requiredRole="admin">
             <StudentList />
+          </ProtectedRoute>
+        } />
+
         <Route path="/admin/courses/:courseId/lessons" element={
           <ProtectedRoute requiredRole="admin">
             <Lesson />
@@ -89,7 +90,6 @@ function App() {
             <CompletedCours />
           </ProtectedRoute>
         } />
-  
 
 
       </Routes>
