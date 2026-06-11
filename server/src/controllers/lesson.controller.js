@@ -68,7 +68,7 @@ const getLesson = async (req, res) => {
 const getCoursLessons = async (req, res) => {
     try {
         const lessons = await Lesson.find({
-            courseId: req.params.id
+            courseId: req.params.courseId
         });
 
         return res.status(200).json({ lessons });
