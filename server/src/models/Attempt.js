@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const AttemptSchema = new mongoose.Schema(
     {
-        
+
         studentId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
@@ -27,10 +27,20 @@ const AttemptSchema = new mongoose.Schema(
             required: true,
         },
 
+        answers: [
+            {
+                questionId: {
+                    type: mongoose.Schema.Types.ObjectId,
+                    required: true,
+                },
+                selected: [String]
+            }
+        ]
+
     },
 
-    {timestamps: true}
-    
+    { timestamps: true }
+
 );
 
 module.exports = mongoose.model("Attempt", AttemptSchema);
