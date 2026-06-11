@@ -58,7 +58,7 @@ function Lesson() {
             }
         }
         fetchLesson();
-    },[]);
+    });
     return(
         <div className="flex min-h-screen">
             <Sidebar />
@@ -69,7 +69,7 @@ function Lesson() {
         </div>
         <div>
             <form onSubmit={handleSubmit}
-            className="bg-white border border-gray-200 rounded-xl p-6 max-w-2xl mx-auto shadow-sm space-y-4">
+            className="bg-white border border-gray-200 rounded-xl p-6 max-w-2xl mx-auto shadow-sm space-y-4 mt-5">
                 <input type="text" value={title} placeholder="Title" onChange={(e) => setTitle(e.target.value)}
                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"/>
                 <textarea type="text" placeholder="Lesson Content" value={htmlContent} onChange={(e) => setHtmlContent(e.target.value)}
@@ -84,14 +84,55 @@ function Lesson() {
                 {error && <p className="text-red-600 text-sm font-medium">{error}</p>}
             </form> 
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-6 mt-8">
-            {lessons.map((lesson) => {
-                return(
-                    <p key={lesson._id}>{lesson.title}</p>
-                )
-            })}
+       <div className="grid md:grid-cols-2 gap-6 mt-8">
+        {lessons.map((lesson) => (
+                <div
+                key={lesson._id}
+                className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-lg transition"
+                >
+                <div className="flex justify-between items-start mb-4">
+                    <h3 className="text-xl font-semibold text-gray-800">
+                    {lesson.title}
+                    </h3>
 
-        </div>
+                    <span className="bg-blue-100 text-blue-700 text-xs px-3 py-1 rounded-full">
+                    Order{lesson.order}
+                    </span>
+                </div>
+
+                <div className="text-gray-600 text-sm line-clamp-4 mb-4">
+                    {lesson.htmlContent}
+                </div>
+
+                <div className="border-t pt-4 flex justify-between items-center">
+                    <div>
+                    <p className="text-xs text-gray-500">
+                        Available From
+                    </p>
+                    <p className="text-sm font-medium text-gray-700">
+                        {lesson.availableFrom
+                        ? new Date(lesson.availableFrom).toLocaleString()
+                        : "Immediately"}
+                    </p>
+                    </div>
+
+                    <div className="flex gap-2">
+                    <button
+                        className="px-4 py-2 border border-blue-500 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition"
+                    >
+                        Edit
+                    </button>
+
+                    <button
+                        className="px-4 py-2 border border-red-500 text-red-600 rounded-lg hover:bg-red-600 hover:text-white transition"
+                    >
+                        Delete
+                    </button>
+                    </div>
+                </div>
+                </div>
+            ))}
+            </div>
         </main>
         </div>
     )
