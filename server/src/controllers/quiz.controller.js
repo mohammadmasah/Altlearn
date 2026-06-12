@@ -1,0 +1,83 @@
+const Quiz = require("../models/Quiz");
+
+
+const importQuiz = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({message: "No file uploaded here"});
+        }
+
+        const fileContent = req.file.buffer.toString("utf-8");
+        const fileType = req.file.originalname.split(".").pop().toLowerCase();
+
+        let quizData;
+
+        if(fileType === "json") {
+            quizData = JSON.parse(fileContent);
+        } else if (fileType === "csv") {
+            quizData = parseCSV(fileContent, req.body);
+        } else {
+            return res.status(400).json({message: "Only JSON or CSV files are accepted !"})
+        }
+
+        const quiz = await Quiz.create({
+            title: quizData.title || req.body.title,
+            courseId: quizData.courseId || req.body.courseId,
+            lessonId: quizData.lessonId || req.body.lessonId || null,
+            questions: quizData.questions,
+            passingScore: quizData.passingScore || req.body.passingScore,
+        });
+
+        res.status(201).json({
+            message: "Quiz imported",
+            quiz, 
+        });
+    } catch (error) {
+        res.status(500).json({message: "Server error", error: error.message});
+    }
+};
+
+
+// Helper function parseCSV here
+const parseCSV = (content, body) => {
+    const lines = content.trim().split("\n");
+    const questions = [];
+
+    for (let i = 1; i < lines.length; i++) {
+        const [question, options, correctAnswers] = lines[i].split(",");
+        questions.push({
+            question: question.trim(),
+            options: options.split("|").map((o) => o.trim()),
+            correctAnswers: correctAnswers.split("|").map((a) => a.trim()),
+        });
+    }
+
+    return {
+        title: body.title,
+        courseId: body.courseId,
+        lessonId: body.lessonId || null,
+        passingScore: body.passingScore,
+        questions,
+    };
+};
+
+
+const getQuiz = async (req, res) => {
+    try {
+        const quiz = await Quiz.findById(req.params.id);
+
+        if(!quiz) {
+            return res.status(404).json({message: "Quiz ain't found!"});
+        }
+
+        res.status(200).json({
+            message: "Quiz returned",
+            quiz,
+        });
+    } catch (error) {
+        res.status(500).json({message: "Server error", error: error.message});
+    }
+};
+
+
+module.exports = {importQuiz, getQuiz};
