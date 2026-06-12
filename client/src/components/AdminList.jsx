@@ -2,211 +2,353 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
+import { HiUserPlus, HiPencilSquare, HiTrash } from "react-icons/hi2";
 
-
-const API = "http://localhost:4242/api/user"
-
+const API = "http://localhost:4242/api/user";
 
 const emptyForm = { firstname: "", lastname: "", email: "" };
 
-function EditModal({ title, onClose, onSave, form, onChange, saveLabel }) {
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-            <div className="bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
-                <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-                    <h2 className="font-semibold text-gray-800">{title}</h2>
-                    <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
-                </div>
-                <div className="px-6 py-5 space-y-4">
-                    <div>
-                        <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Firstname</label>
-                        <input
-                            autoFocus
-                            value={form.firstname}
-                            onChange={(e) => onChange({ ...form, firstname: e.target.value })}
-                            className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Lastname</label>
-                        <input
-                            value={form.lastname}
-                            onChange={(e) => onChange({ ...form, lastname: e.target.value })}
-                            className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Email</label>
-                        <input
-                            value={form.email}
-                            type="email"
-                            onChange={(e) => onChange({ ...form, email: e.target.value })}
-                            className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                    </div>
-                </div>
-                <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
-                    <button onClick={onClose} className="px-4 py-2 text-sm text-gray-600 border border-gray-300 rounded hover:bg-gray-50">Cancel</button>
-                    <button
-                        onClick={onSave}
-                        disabled={!form.firstname.trim() || !form.email.trim()}
-                        className="px-4 py-2 text-sm text-white bg-blue-600 rounded hover:bg-blue-700 disabled:opacity-50"
-                    >
-                        {saveLabel}
-                    </button>
-                </div>
-            </div>
+function RegisterModal({ title, onClose, onSave, form, onChange, saveLabel }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="bg-[#111327] rounded-2xl shadow-xl w-full max-w-md mx-4 border border-slate-800">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800/60">
+          <h2 className="font-semibold text-white">{title}</h2>
+          <button onClick={onClose} className="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
         </div>
-    );
+        <div className="px-6 py-5 space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Firstname</label>
+            <input
+              autoFocus
+              value={form.firstname}
+              onChange={(e) => onChange({ ...form, firstname: e.target.value })}
+              className="w-full bg-[#121425] border border-slate-800/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500/50"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Lastname</label>
+            <input
+              value={form.lastname}
+              onChange={(e) => onChange({ ...form, lastname: e.target.value })}
+              className="w-full bg-[#121425] border border-slate-800/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500/50"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Email</label>
+            <input
+              value={form.email}
+              type="email"
+              onChange={(e) => onChange({ ...form, email: e.target.value })}
+              className="w-full bg-[#121425] border border-slate-800/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500/50"
+            />
+          </div>
+        </div>
+        <div className="px-6 py-4 border-t border-slate-800/60 flex justify-end gap-2">
+          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-300 bg-[#121425] border border-slate-800/80 rounded-xl hover:bg-slate-800 transition-colors">Cancel</button>
+          <button
+            onClick={onSave}
+            disabled={!form.firstname.trim() || !form.email.trim()}
+            className="px-4 py-2 text-sm text-white bg-indigo-600 rounded-xl hover:bg-indigo-500 disabled:opacity-40 transition-colors"
+          >
+            {saveLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EditModal({ title, onClose, onSave, form, onChange, saveLabel }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="bg-[#111327] rounded-2xl shadow-xl w-full max-w-md mx-4 border border-slate-800">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800/60">
+          <h2 className="font-semibold text-white">{title}</h2>
+          <button onClick={onClose} className="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        </div>
+        <div className="px-6 py-5 space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Firstname</label>
+            <input
+              autoFocus
+              value={form.firstname}
+              onChange={(e) => onChange({ ...form, firstname: e.target.value })}
+              className="w-full bg-[#121425] border border-slate-800/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500/50"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Lastname</label>
+            <input
+              value={form.lastname}
+              onChange={(e) => onChange({ ...form, lastname: e.target.value })}
+              className="w-full bg-[#121425] border border-slate-800/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500/50"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Email</label>
+            <input
+              value={form.email}
+              type="email"
+              onChange={(e) => onChange({ ...form, email: e.target.value })}
+              className="w-full bg-[#121425] border border-slate-800/80 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500/50"
+            />
+          </div>
+        </div>
+        <div className="px-6 py-4 border-t border-slate-800/60 flex justify-end gap-2">
+          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-300 bg-[#121425] border border-slate-800/80 rounded-xl hover:bg-slate-800 transition-colors">Cancel</button>
+          <button
+            onClick={onSave}
+            disabled={!form.firstname.trim() || !form.email.trim()}
+            className="px-4 py-2 text-sm text-white bg-indigo-600 rounded-xl hover:bg-indigo-500 disabled:opacity-40 transition-colors"
+          >
+            {saveLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function DeleteModal({ name, onClose, onConfirm }) {
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-            <div className="bg-white rounded-lg shadow-xl w-full max-w-sm mx-4">
-                <div className="px-6 py-5">
-                    <h2 className="font-semibold text-gray-800 mb-2">Delete User</h2>
-                    <p className="text-sm text-gray-500">
-                        Are you sure you want to delete <span className="font-medium text-gray-700">{name}</span>? This cannot be undone.
-                    </p>
-                </div>
-                <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
-                    <button onClick={onClose} className="px-4 py-2 text-sm text-gray-600 border border-gray-300 rounded hover:bg-gray-50">Cancel</button>
-                    <button onClick={onConfirm} className="px-4 py-2 text-sm text-white bg-red-600 rounded hover:bg-red-700">Delete</button>
-                </div>
-            </div>
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="bg-[#111327] rounded-2xl shadow-xl w-full max-w-sm mx-4 border border-slate-800">
+        <div className="px-6 py-5">
+          <h2 className="font-semibold text-white mb-2">Delete User</h2>
+          <p className="text-sm text-slate-400">
+            Are you sure you want to delete <span className="font-medium text-slate-200">{name}</span>? This cannot be undone.
+          </p>
         </div>
-    );
+        <div className="px-6 py-4 border-t border-slate-800/60 flex justify-end gap-2">
+          <button onClick={onClose} className="px-4 py-2 text-sm text-slate-300 bg-[#121425] border border-slate-800/80 rounded-xl hover:bg-slate-800 transition-colors">Cancel</button>
+          <button onClick={onConfirm} className="px-4 py-2 text-sm text-white bg-rose-600 rounded-xl hover:bg-rose-500 transition-colors">Delete</button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-
 export default function AdminList() {
-    const [users, setUsers] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [editTarget, setEditTarget] = useState(null);
-    const [editForm, setEditForm] = useState(emptyForm);
-    const [deleteTarget, setDeleteTarget] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [editTarget, setEditTarget] = useState(null);
+  const [editForm, setEditForm] = useState(emptyForm);
+  const [registerForm, setRegisterForm] = useState(emptyForm);
+  const [showRegisterModal, setShowRegisterModal] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
-    const [assignTarget, setAssignTarget] = useState(null);
+  const navigate = useNavigate();
 
-    const navigate = useNavigate();
+  const token = localStorage.getItem("token");
+  const authHeader = { headers: { Authorization: `Bearer ${token}` } };
 
-    const token = localStorage.getItem("token");
-    const authHeader = { headers: { Authorization: `Bearer ${token}` } };
+  const fetchUsers = async () => {
+    try {
+      const res = await axios.get(API, authHeader);
+      const approvedStudents = res.data.users.filter(
+        (u) => u.status === "approved" && u.role === "admin"
+      );
+      setUsers(approvedStudents);
+    } catch (err) {
+      if (err.response?.status === 401) navigate("/login");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    // fetch all Admins from backend here
-    const fetchUsers = async () => {
-        try {
-            const res = await axios.get(API, authHeader);
-            const approvedStudents = res.data.users.filter(
-                (u) => u.status === "approved" && u.role === "admin"
-            );
-            setUsers(approvedStudents);
-        } catch (err) {
-            if (err.response?.status === 401) navigate("/login");
-        } finally {
-            setLoading(false);
-        }
-    };
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
-    useEffect(() => {
-        fetchUsers();
-    }, []);
+  const openEdit = (u) => {
+    setEditTarget(u);
+    setEditForm({ firstname: u.firstname, lastname: u.lastname, email: u.email });
+  };
 
-    // open edit modal
-    const openEdit = (u) => {
-        setEditTarget(u);
-        setEditForm({ firstname: u.firstname, lastname: u.lastname, email: u.email });
-    };
+  const saveEdit = async () => {
+    try {
+      await axios.patch(`${API}/${editTarget._id}`, editForm, authHeader);
+      setEditTarget(null);
+      fetchUsers();
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
-    // save edit
-    const saveEdit = async () => {
-        try {
-            await axios.patch(`${API}/${editTarget._id}`, editForm, authHeader);
-            setEditTarget(null);
-            fetchUsers();
-        } catch (err) {
-            console.error(err);
-        }
-    };
+  const confirmDelete = async () => {
+    try {
+      await axios.delete(`${API}/${deleteTarget._id}`, authHeader);
+      setDeleteTarget(null);
+      fetchUsers();
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
-    // confirm delete
-    const confirmDelete = async () => {
-        try {
-            await axios.delete(`${API}/${deleteTarget._id}`, authHeader);
-            setDeleteTarget(null);
-            fetchUsers();
-        } catch (err) {
-            console.error(err);
-        }
-    };
+  const handleRegister = async () => {
+    try {
+      const res = await axios.post("http://localhost:4242/api/auth/register", {
+        ...registerForm,
+        password: "password",
+        role: "admin",
+        isFirstLogin: false
+      });
 
-    return (
-        <div className="flex min-h-screen">
-            <Sidebar />
+      const newUserId = res.data.user.id;
 
-            <div className="flex-1 p-6">
+      await axios.patch(
+        `http://localhost:4242/api/admin/approve/${newUserId}`,
+        {},
+        authHeader
+      );
 
-                {loading ? (
-                    <p>Loading users...</p>
-                ) : (
-                    <div className="border border-gray-300 rounded overflow-hidden">
-                        <table className="w-full text-sm border-collapse">
-                            <thead>
-                                <tr className="bg-blue-700">
-                                    <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">First Name</th>
-                                    <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">Last Name</th>
-                                    <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">Email</th>
-                                    <th className="text-center px-4 py-3 font-bold text-white">Modification</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {users.length === 0 && (
-                                    <tr>
-                                        <td colSpan={6} className="px-4 py-8 text-center text-gray-400">No users found (?)</td>
-                                    </tr>
-                                )}
-                                {users
-                                    .sort((a, b) => a.lastname.localeCompare(b.lastname))
-                                    .map((u, i) => (
-                                        <tr key={u._id} className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                                            <td className="px-4 py-2.5 text-gray-800 border-r border-gray-200">{u.firstname}</td>
-                                            <td className="px-4 py-2.5 text-gray-600 border-r border-gray-200">{u.lastname}</td>
-                                            <td className="px-4 py-2.5 text-gray-600 border-r border-gray-200">{u.email}</td>
-                                            <td className="px-4 py-2.5 text-center">
-                                                <div className="flex items-center justify-center gap-1.5">
-                                                    <button onClick={() => openEdit(u)} className="px-3 py-1 text-xs text-white bg-blue-600 rounded hover:bg-blue-700">Edit</button>
-                                                    <button onClick={() => setDeleteTarget(u)} className="px-3 py-1 text-xs text-white bg-red-600 rounded hover:bg-red-700">Delete</button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
+      await axios.patch(
+        `http://localhost:4242/api/user/${newUserId}/firstlogin`,
+        {},
+        authHeader
+      );
 
-                <p className="text-xs text-gray-400 mt-2">{users.length} user{users.length !== 1 ? "s" : ""}</p>
+      setRegisterForm(emptyForm);
+      setShowRegisterModal(false);
+      fetchUsers();
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
-                {editTarget && (
-                    <EditModal
-                        title="Edit User"
-                        form={editForm}
-                        onChange={setEditForm}
-                        onClose={() => setEditTarget(null)}
-                        onSave={saveEdit}
-                        saveLabel="Save"
-                    />
-                )}
+  const today = new Date();
+  const formattedDate = today.toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long'
+  });
+  const finalDateStr = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
 
-                {deleteTarget && (
-                    <DeleteModal
-                        name={`${deleteTarget.firstname} ${deleteTarget.lastname}`}
-                        onClose={() => setDeleteTarget(null)}
-                        onConfirm={confirmDelete}
-                    />
-                )}
+  return (
+    <div className="flex min-h-screen bg-[#070913] font-sans antialiased relative text-slate-200">
+      <Sidebar />
+
+      <main className="flex-1 p-8 lg:p-12 overflow-y-auto">
+        <div className="max-w-7xl mx-auto space-y-10">
+
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div className="space-y-1">
+              <span className="text-[10px] font-bold tracking-[0.2em] text-slate-500 uppercase">
+                ESPACE ADMINISTRATION
+              </span>
+              <h1 className="text-3xl font-bold tracking-tight text-white">
+                Liste des <span className="text-[#a582ff]">Administrateurs</span>
+              </h1>
             </div>
+
+            <div className="flex flex-wrap items-center justify-start md:justify-end gap-4 md:gap-6">
+              <span className="text-[11px] font-bold tracking-wider text-slate-400 bg-[#121425] px-3.5 py-2 rounded-xl border border-slate-800/80 uppercase">
+                {finalDateStr}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 pt-2">
+            <button
+              onClick={() => setShowRegisterModal(true)}
+              className="flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-indigo-600 rounded-xl hover:bg-indigo-500 transition-colors shadow-sm cursor-pointer"
+            >
+              <HiUserPlus size={16} />
+              Ajouter un administrateur
+            </button>
+          </div>
+
+          {loading ? (
+            <div className="flex items-center justify-center py-20 text-slate-400 text-sm">
+              <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse mr-2" />
+              Loading users...
+            </div>
+          ) : (
+            <div className="bg-[#111327] border border-slate-800/60 rounded-2xl shadow-xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left border-collapse">
+                  <thead>
+                    <tr className="bg-[#151730] border-b border-slate-800 text-slate-300 font-semibold">
+                      <th className="px-6 py-4">First Name</th>
+                      <th className="px-6 py-4">Last Name</th>
+                      <th className="px-6 py-4">Email</th>
+                      <th className="px-6 py-4 text-center">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/40">
+                    {users.length === 0 && (
+                      <tr>
+                        <td colSpan={4} className="px-6 py-12 text-center text-slate-500">
+                          No users found.
+                        </td>
+                      </tr>
+                    )}
+                    {users
+                      .sort((a, b) => a.lastname.localeCompare(b.lastname))
+                      .map((u) => (
+                        <tr key={u._id} className="hover:bg-slate-800/20 transition-colors">
+                          <td className="px-6 py-3.5 font-medium text-white">{u.firstname}</td>
+                          <td className="px-6 py-3.5 text-slate-300">{u.lastname}</td>
+                          <td className="px-6 py-3.5 text-slate-400">{u.email}</td>
+                          <td className="px-6 py-3.5">
+                            <div className="flex items-center justify-center gap-2">
+                              <button
+                                onClick={() => openEdit(u)}
+                                className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-indigo-400 bg-indigo-500/10 rounded-xl hover:bg-indigo-600 hover:text-white transition-all"
+                              >
+                                <HiPencilSquare size={14} />
+                                Edit
+                              </button>
+                              <button
+                                onClick={() => setDeleteTarget(u)}
+                                className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-rose-400 bg-rose-500/10 rounded-xl hover:bg-rose-600 hover:text-white transition-all"
+                              >
+                                <HiTrash size={14} />
+                                Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
         </div>
-    );
+      </main>
+
+      {showRegisterModal && (
+        <RegisterModal
+          title="Register New Admin"
+          form={registerForm}
+          onChange={setRegisterForm}
+          onClose={() => setShowRegisterModal(false)}
+          onSave={handleRegister}
+          saveLabel="Register"
+        />
+      )}
+
+      {editTarget && (
+        <EditModal
+          title="Edit User"
+          form={editForm}
+          onChange={setEditForm}
+          onClose={() => setEditTarget(null)}
+          onSave={saveEdit}
+          saveLabel="Save"
+        />
+      )}
+
+      {deleteTarget && (
+        <DeleteModal
+          name={`${deleteTarget.firstname} ${deleteTarget.lastname}`}
+          onClose={() => setDeleteTarget(null)}
+          onConfirm={confirmDelete}
+        />
+      )}
+    </div>
+  );
 }

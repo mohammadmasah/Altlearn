@@ -1,6 +1,6 @@
 import axios from "axios";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 function Login() {
     const navigate = useNavigate();
@@ -12,71 +12,122 @@ function Login() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setStatus('Connecting');
+        setError('');
 
         try {
-            const res = await axios.post('/api/auth/login', { email, password });
+            const res = await axios.post('http://localhost:4242/api/auth/login', { email, password });
             setStatus(`Success: ${res.data.message}`);
 
-            if (res.data.message) {
+            if (res.data.token) {
                 localStorage.setItem('token', res.data.token);
                 localStorage.setItem('user', JSON.stringify(res.data.user));
-                console.log(res.data.user);
 
                 if (res.data.user.role === "admin") {
-                    navigate("/admin/dashboard")
+                    navigate("/admin/dashboard");
                 } else if (res.data.user.role === "student") {
-                    navigate("/student/dashboard")
+                    navigate("/student/dashboard");
                 }
             }
-
         } catch (err) {
-            setError(err.response?.data?.message);
+            setError(err.response?.data?.message || "Une erreur est survenue lors de la connexion.");
+            setStatus('');
         }
     }
 
     return (
-        <>
-         <main className='px-4 md:px-8 min-h-screen flex flex-col items-center justify-center'>
-            <div class="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8 rounded-lg bg-white border border-slate-300">
-            <div class="sm:mx-auto sm:w-full sm:max-w-sm">
-                <h2 class="mt-10 text-center text-2xl/9 font-bold tracking-tight text-black">Sign in to your account</h2>
-            </div>
+        <div className="min-h-screen bg-[#070913] font-sans antialiased flex flex-col items-center justify-center relative text-slate-200 px-4 overflow-hidden">
 
-                    <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-                        <form onSubmit={handleSubmit} className="space-y-6">
-                            <div>
-                                <label htmlFor="email" className="block text-sm/6 font-medium text-black">Email address</label>
-                                <div className="mt-2">
-                                    <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" required autoComplete="email" className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                                </div>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-125 h-125 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="w-full max-w-md space-y-8 relative z-10">
+
+                <div className="flex flex-col items-center justify-center select-none text-center">
+                    <div className="flex items-center gap-2 tracking-tight">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/20">
+                            <svg className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M4.26 10.174L10.74 3.7a1.665 1.665 0 012.52 0l6.48 6.474m-16.48 0L10.74 16.65a1.665 1.665 0 002.52 0l6.48-6.474M4.26 10.174h15.48" />
+                            </svg>
+                        </div>
+                        <span className="text-3xl font-bold text-white tracking-tight">
+                            Alt<span className="text-[#a582ff] ml-0.5">Learn</span>
+                        </span>
+                    </div>
+                    <span className="mt-2 text-[9px] font-bold tracking-[0.25em] text-slate-500 uppercase">
+                        Learn Modern, Future Modern
+                    </span>
+                </div>
+
+                <div className="bg-linear-to-b from-[#111327] to-[#0d0f1f] border border-slate-800/80 rounded-2xl p-8 shadow-2xl relative overflow-hidden">
+                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-transparent via-indigo-500/20 to-transparent"></div>
+
+                    <div className="mb-6">
+                        <h2 className="text-xl font-bold tracking-tight text-white">Connexion à votre espace</h2>
+                        <p className="text-xs text-slate-400 mt-1">Veuillez renseigner vos identifiants d'accès.</p>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="space-y-5">
+
+                        <div className="space-y-1.5">
+                            <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                                Adresse Email
+                            </label>
+                            <input
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                type="email"
+                                required
+                                placeholder="nom@exemple.com"
+                                className="w-full bg-[#121425] border border-slate-800/80 rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-indigo-500/50 transition-colors"
+                            />
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                                    Mot de passe
+                                </label>
                             </div>
+                            <input
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                type="password"
+                                required
+                                placeholder="••••••••"
+                                className="w-full bg-[#121425] border border-slate-800/80 rounded-xl px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-indigo-500/50 transition-colors"
+                            />
+                        </div>
 
-                            <div>
-                                <div className="flex items-center justify-between">
-                                    <label htmlFor="password" className="block text-sm/6 font-medium text-black">Password</label>
-                                    <div className="text-sm">
-                                        <a href="#" className="font-semibold text-indigo-400 hover:text-indigo-300">Forgot password?</a>
-                                    </div>
-                                </div>
-                                <div className="mt-2">
-                                    <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" name="password" required autoComplete="current-password" className="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6" />
-                                </div>
+                        {status && !error && (
+                            <p className="text-xs text-indigo-400 font-medium animate-pulse text-center">{status}...</p>
+                        )}
+
+                        {error && (
+                            <div className="p-3 bg-rose-500/5 border border-rose-500/10 rounded-xl text-center">
+                                <p className="text-xs font-semibold text-rose-400">{error}</p>
                             </div>
+                        )}
 
-                            <div>
-                                <button type="submit" className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">Sign in</button>
-                            </div>
-                            {error && <p className='text-sm text-red-500 text-center'>{error}</p>}
-                        </form>
+                        <button
+                            type="submit"
+                            className="w-full flex justify-center py-3 px-4 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-md shadow-indigo-600/10 transition-colors cursor-pointer"
+                        >
+                            Se connecter
+                        </button>
+                    </form>
 
-                        <p className="mt-10 text-center text-sm/6 text-gray-400">
-                            Not a member?
-                            <a href="#" className="font-semibold text-indigo-400 hover:text-indigo-300"> Start a 14 day free trial</a>
+                    <div className="mt-8 pt-6 border-t border-slate-900/60 text-center">
+                        <p className="text-xs text-slate-500">
+                            Pas encore membre ?{" "}
+                            <a href="/register" className="font-semibold text-indigo-400 hover:text-indigo-300 transition-colors">
+                                Créer un compte étudiant
+                            </a >
                         </p>
                     </div>
                 </div>
-            </main>
-        </>
-    )
+
+            </div>
+        </div>
+    );
 }
+
 export default Login;
