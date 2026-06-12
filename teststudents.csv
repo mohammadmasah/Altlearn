@@ -1,3 +1,7 @@
 firstname,lastname,email,password,role
-Barack,Obama,barackobama@gmail.com,password,student
-Michelle,Obama,michelleobama@gmail.com,password,student
+John,Lennon,johnlennon@corelab.com,password,student
+Paul,McCartney,paulmccartney@corelab.com,password,student
+George,Harrison,georgeharrison@corelab.com,password,student
+Ringo,Starr,ringostarr@corelab.com,password,student
+Barack,Obama,barackobama@corelab.com,password,student
+Michelle,Obama,michelleobama@corelab.com,password,student
