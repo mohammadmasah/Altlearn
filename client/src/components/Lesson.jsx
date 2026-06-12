@@ -101,6 +101,29 @@ function Lesson() {
         setOrder(lesson.order);
 
     }
+    const handleClickDelete = async(id) => {
+        const windowConferm = window.confirm("Are you sure you want the Delete this lesson?");
+        if (!windowConferm) {
+            console.log("Delete operation canceled by Admin");
+            return;
+        }
+        try {
+            const token = localStorage.getItem("token");
+            const res = await axios.delete(`/api/lessons/${id}`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+            console.log(res.data.message);
+            setStatus("Lesson deleted successfully");
+            setLessons((prev) => 
+            prev.filter((lesson) => lesson._id !==id));
+            
+        } catch (error) {
+            setError(error.response?.data?.message || "Failed to delete course");
+        }
+        
+    }
     return(
         <div className="flex min-h-screen">
             <Sidebar />
@@ -173,7 +196,7 @@ function Lesson() {
                         <CiEdit className="text-xl"/>
                     </button>
 
-                    <button
+                    <button onClick={() => handleClickDelete(lesson._id)}
                         className="flex-1 flex items-center gap-2 justify-center border border-red-500 text-red-500  py-2 px-10 rounded-lg hover:bg-red-600 hover:text-white transition"
                     >
                         <span>Delete</span>
