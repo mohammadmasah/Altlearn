@@ -234,11 +234,9 @@ export default function StudentList() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-blue-700">
-                  <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">ID Students</th>
                   <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">First Name</th>
                   <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">Last Name</th>
                   <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">Email</th>
-                  <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">Role</th>
                   <th className="text-center px-4 py-3 font-bold text-white">Modification</th>
                 </tr>
               </thead>
@@ -248,13 +246,13 @@ export default function StudentList() {
                     <td colSpan={6} className="px-4 py-8 text-center text-gray-400">No users found (?)</td>
                   </tr>
                 )}
-                {users.map((u, i) => (
+                {users
+                .sort((a,b) => a.lastname.localeCompare(b.lastname))
+                .map((u, i) => (
                   <tr key={u._id} className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}>
-                    <td className="px-4 py-2.5 text-gray-500 border-r border-gray-200 font-mono text-xs">{u._id}</td>
                     <td className="px-4 py-2.5 text-gray-800 border-r border-gray-200">{u.firstname}</td>
                     <td className="px-4 py-2.5 text-gray-600 border-r border-gray-200">{u.lastname}</td>
                     <td className="px-4 py-2.5 text-gray-600 border-r border-gray-200">{u.email}</td>
-                    <td className="px-4 py-2.5 text-gray-600 border-r border-gray-200">{u.role}</td>
                     <td className="px-4 py-2.5 text-center">
                       <div className="flex items-center justify-center gap-1.5">
                         <button onClick={() => openEdit(u)} className="px-3 py-1 text-xs text-white bg-blue-600 rounded hover:bg-blue-700">Edit</button>
