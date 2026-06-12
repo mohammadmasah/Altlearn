@@ -9,10 +9,14 @@ import { MdOutlinePendingActions } from "react-icons/md";
 function DashVerifyRequist() {
     const [users, setUsers] = useState([]);
 
+    const token = localStorage.getItem("token");
+    const authHeader = {headers: {Authorization:`Bearer ${token}`} };
+
+
     useEffect(() => {
         const fetchUsers = async () => {
             try {
-                const res = await axios.get("http://localhost:4242/api/admin/pending-users");
+                const res = await axios.get("http://localhost:4242/api/admin/pending-users", authHeader);
                 // it's an array
                 setUsers(Array.isArray(res.data) ? res.data : res.data.users || []);
             } catch (error) {
@@ -26,7 +30,7 @@ function DashVerifyRequist() {
     const approveUser = async (id) => {
         try {
             // await axios.patch(`/api/admin/approve/${id}`);
-            await axios.patch(`http://localhost:4242/api/admin/approve/${id}`, {});
+            await axios.patch(`http://localhost:4242/api/admin/approve/${id}`, {}, authHeader);
 
             setUsers(
                 users.filter(
@@ -41,7 +45,7 @@ function DashVerifyRequist() {
 
     const rejectUser = async (id) => {
         try {
-            await axios.patch(`http://localhost:4242/api/admin/reject/${id}`, {});
+            await axios.patch(`http://localhost:4242/api/admin/reject/${id}`, {}, authHeader);
             setUsers(
                 users.filter(
                     (user) => user._id !== id
