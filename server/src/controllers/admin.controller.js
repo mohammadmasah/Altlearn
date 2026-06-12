@@ -1,4 +1,5 @@
 const User = require("../models/User")
+const { sendApprovalEmail } = require("../../services/email.service");
 const getPendingUsers = async (req, res) => {
     try {
         const users = await User.find({
@@ -25,7 +26,15 @@ const approveUser = async (req, res) => {
                 new: true
             }
         );
-
+            if (!user) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+        await sendApprovalEmail(
+        user.email,
+        `${user.firstname} ${user.lastname}`
+        );
         res.status(200).json({
             message: "User approved",
             user
