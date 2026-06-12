@@ -1,6 +1,6 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import { IoCreateOutline } from "react-icons/io5";
 import ReadMoreParagraph from './ReadMoreParagraph'
@@ -8,6 +8,7 @@ import { CiEdit } from "react-icons/ci";
 import { MdDeleteOutline } from "react-icons/md";
 
 function Lesson() {
+    const navigate = useNavigate();
     const { courseId } = useParams();
     const [title, setTitle] = useState("");
     const [htmlContent, setHtmlContent] = useState("");
@@ -201,6 +202,11 @@ function Lesson() {
                     >
                         <span>Delete</span>
                         <MdDeleteOutline className="text-xl"/>
+                    </button>
+                    <button onClick={() => navigate(`/admin/courses/${courseId}/lessons/${lesson._id}/manage-quiz`)}
+                    className="flex-1 flex items-center gap-2 justify-center border border-purple-500 text-purple-500 py-2 px-10 rounded-lg hover:bg-purple-600 hover:text-white transition cursor-pointer"
+                    >
+                        <span>Quiz</span>
                     </button>
                     </div>
                 </div>
