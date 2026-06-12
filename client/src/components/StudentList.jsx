@@ -87,6 +87,10 @@ export default function StudentList() {
     const [editForm, setEditForm] = useState(emptyForm);
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [importMessage, setImportMessage] = useState("");
+
+    const [assignTarget, setAssignTarget] = useState(null);   
+    const [allCourses, setAllCourses] = useState([]);          
+    const [selectedCourses, setSelectedCourses] = useState([]); 
     const navigate = useNavigate();
 
     const token = localStorage.getItem("token");
@@ -107,8 +111,19 @@ export default function StudentList() {
             }
         };
 
+    // fetch all courses here
+        const fetchCourses = async () => {
+          try {
+              const res = await axios.get("http://localhost:4242/api/courses", authHeader);
+              setAllCourses(res.data.courses);
+          } catch (err) {
+              console.error(err);
+          }
+        };
+
         useEffect(() => {
             fetchUsers();
+            fetchCourses();
         }, []);
 
     // CSV import
@@ -162,6 +177,40 @@ export default function StudentList() {
             }
         };
 
+    // open the assign modal for a student
+        const openAssign = (student) => {
+          setAssignTarget(student);
+          setSelectedCourses(student.cours || []);  // pre-check courses they already have
+        };
+
+// toggle a course checkbox
+        const toggleCourse = (courseId) => {
+          setSelectedCourses((prev) =>
+          prev.includes(courseId)
+            ? prev.filter((id) => id !== courseId)  // uncheck
+            : [...prev, courseId]                    // check
+          );
+        };
+
+// save the course assignment
+        const saveAssign = async () => {
+          try {
+              // assign this student to each selected course
+              for (const courseId of selectedCourses) {
+                await axios.patch(
+                    `http://localhost:4242/api/courses/${courseId}/assign`,
+                    { studentIds: [assignTarget._id] },
+                    authHeader
+                );
+              }
+              setAssignTarget(null);
+              fetchUsers();
+          } catch (err) {
+              console.error(err);
+          }
+        };
+
+
     
     return (
     <div className="flex min-h-screen">
@@ -185,6 +234,7 @@ export default function StudentList() {
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-blue-700">
+                  <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">ID Students</th>
                   <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">First Name</th>
                   <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">Last Name</th>
                   <th className="text-left px-4 py-3 font-bold text-white border-r border-blue-600">Email</th>
@@ -195,11 +245,12 @@ export default function StudentList() {
               <tbody>
                 {users.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-gray-400">No users found.</td>
+                    <td colSpan={6} className="px-4 py-8 text-center text-gray-400">No users found (?)</td>
                   </tr>
                 )}
                 {users.map((u, i) => (
                   <tr key={u._id} className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                    <td className="px-4 py-2.5 text-gray-500 border-r border-gray-200 font-mono text-xs">{u._id}</td>
                     <td className="px-4 py-2.5 text-gray-800 border-r border-gray-200">{u.firstname}</td>
                     <td className="px-4 py-2.5 text-gray-600 border-r border-gray-200">{u.lastname}</td>
                     <td className="px-4 py-2.5 text-gray-600 border-r border-gray-200">{u.email}</td>
@@ -208,6 +259,7 @@ export default function StudentList() {
                       <div className="flex items-center justify-center gap-1.5">
                         <button onClick={() => openEdit(u)} className="px-3 py-1 text-xs text-white bg-blue-600 rounded hover:bg-blue-700">Edit</button>
                         <button onClick={() => setDeleteTarget(u)} className="px-3 py-1 text-xs text-white bg-red-600 rounded hover:bg-red-700">Delete</button>
+                        <button onClick={() => openAssign(u)} className="px-3 py-1 text-xs text-white bg-green-600 rounded hover:bg-green-700">Courses</button>
                       </div>
                     </td>
                   </tr>
@@ -237,6 +289,37 @@ export default function StudentList() {
                 onConfirm={confirmDelete} 
             />
         )}
+ 
+        {assignTarget && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+            <div className="bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+                <h2 className="font-semibold text-gray-800">
+                  Assign Courses to {assignTarget.firstname} {assignTarget.lastname}
+                </h2>
+                <button onClick={() => setAssignTarget(null)} className="text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+              </div>
+              <div className="px-6 py-5 space-y-2 max-h-80 overflow-y-auto">
+                {allCourses.length === 0 && <p className="text-sm text-gray-400">No courses available.</p>}
+                {allCourses.map((course) => (
+                  <label key={course._id} className="flex items-center gap-2 text-sm text-gray-700">
+                    <input
+                      type="checkbox"
+                      checked={selectedCourses.includes(course._id)}
+                      onChange={() => toggleCourse(course._id)}
+                    />
+                    {course.title}
+                  </label>
+                ))}
+              </div>
+              <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
+                <button onClick={() => setAssignTarget(null)} className="px-4 py-2 text-sm text-gray-600 border border-gray-300 rounded hover:bg-gray-50">Cancel</button>
+                <button onClick={saveAssign} className="px-4 py-2 text-sm text-white bg-green-600 rounded hover:bg-green-700">Assign</button>
+              </div>
+            </div>
+          </div>
+        )}
+
         </div>
     </div>
     );  

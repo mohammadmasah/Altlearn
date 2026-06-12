@@ -1,5 +1,7 @@
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
+const { userSchema, updateUserSchema } = require("../validators/user.validator");
+
 
 // Import user from json/csv file
 const importUsers = async (req, res) => {
@@ -26,6 +28,16 @@ const importUsers = async (req, res) => {
                 });
         } else {
             return res.status(400).json({ message: "Only JSON or CSV files are accepted" });
+        }
+
+        for (const u of userData) {
+            const result = userSchema.safeParse(u);
+            if (!result.success) {
+                return res.status(400).json({
+                    message: "Validation failed for one or more users",
+                    errors: result.error.issues.map((i) => i.message),
+                });
+            }
         }
 
         const usersToInsert = await Promise.all(userData.map(async u => ({
@@ -96,7 +108,17 @@ const deleteUser = async (req, res) => {
 // Update user profile
 const updateUser = async (req, res) => {
     try {
-        const { firstname, lastname, email } = req.body;
+
+        // from zod to validate incoming data 
+        const result = updateUserSchema.safeParse(req.body);
+        if (!result.success) {
+            return res.status(400).json({
+                message: "Validation failed",
+                errors: result.error.issues.map((i) => i.message),
+            });
+        }
+
+        const { firstname, lastname, email } = result.data;
 
         const user = await User.findByIdAndUpdate(req.params.id,
             { firstname, lastname, email },
