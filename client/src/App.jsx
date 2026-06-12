@@ -10,6 +10,7 @@ import Courses from './components/Courses'
 import Lesson from './components/Lesson'
 import StudentCours from "./components/StudentCours";
 import StudentList from "./components/StudentList";
+import AdminList from "./components/AdminList";
 import AdminCreateQuiz from './components/AdminCreateQuiz'
 
 import CompletedCours from "./components/CompletedCours";
@@ -56,6 +57,12 @@ function App() {
         <Route path="/admin/students" element={
           <ProtectedRoute requiredRole="admin">
             <StudentList />
+          </ProtectedRoute>
+        } />
+
+        <Route path="/admin/admins" element={
+          <ProtectedRoute requiredRole="admin">
+            <AdminList />
           </ProtectedRoute>
         } />
 

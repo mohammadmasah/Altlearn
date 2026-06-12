@@ -165,6 +165,25 @@ const updatePassword = async (req, res) => {
     }
 };
 
+// firstLogin false for admin registration
+const firstLoginFalse = async (req, res) => {
+    try {
+        const admin = await User.findByIdAndUpdate(req.params.id,
+            { isFirstLogin: false },
+            { new: true }
+        );
+
+        if (!admin) {
+            return res.status(404).json({ message: "Admin not found" });
+        }
+
+        return res.status(200).json({ message: "First Login updated to false" })
+
+    } catch (error) {
+        return res.status(500).json({ message: "Server error", error: error.message })
+    }
+}
+
 
 // approved student dashboard to student list dashboard
 const getApprovedStudents = async (req, res) => {
@@ -173,11 +192,11 @@ const getApprovedStudents = async (req, res) => {
             status: "approved",
             role: "student"
         }).select("-password");
-        res.status(200).json({message: "Approved students", users: students});
+        res.status(200).json({ message: "Approved students", users: students });
     } catch (error) {
-        return res.status(500).json({message: "Server error", error: error.message});
+        return res.status(500).json({ message: "Server error", error: error.message });
     }
 }
 
 
-module.exports = { importUsers, getUsers, getUser, deleteUser, updateUser, updatePassword, getApprovedStudents };
+module.exports = { importUsers, getUsers, getUser, deleteUser, updateUser, updatePassword, getApprovedStudents, firstLoginFalse };
