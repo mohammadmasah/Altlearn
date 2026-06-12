@@ -110,7 +110,7 @@ export default function LessonPage() {
     }
 
     const currentLesson = lessons[currentIndex];
-    const progressPercent = Math.round(((currentIndex + 1) / lessons.length) * 100);
+    const progressPercent = Math.round(((currentIndex ) / lessons.length) * 100);
 
     return (
         <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row antialiased font-sans">
