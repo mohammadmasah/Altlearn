@@ -13,6 +13,8 @@ export default function StudentDashboard() {
 
   const [courses, setCourses] = useState([]);
   const [courseProgress, setCourseProgress] = useState({});
+  const [lessonsCount, setLessonsCount] = useState({});
+
 
   const handleClick = (courseId) => {
     navigate(`/student/cours/${courseId}/lessons`);
@@ -40,23 +42,38 @@ export default function StudentDashboard() {
     }
   };
 
+  const fetchLessons = async (courseId) => {
+    try {
+      const res = await axios.get(`/api/courses/${courseId}/lessons`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setLessonsCount(prev => ({
+        ...prev,
+        [courseId]: res.data.lessons.length
+      }));
+    } catch (error) {
+      console.error("Error", error);
+    }
+  };
+
   useEffect(() => {
     const fetchCourses = async () => {
-      try {
-        const res = await axios.get('/api/courses/my-courses', {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const fetchedCourses = res.data.courses;
-        setCourses(fetchedCourses);
-        fetchedCourses.forEach(course => fetchProgress(course._id));
-      } catch (error) {
-        console.error("Erreur lors de la récupération des cours", error);
-      }
+      const res = await axios.get('/api/courses/my-courses', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const fetchedCourses = res.data.courses;
+      setCourses(fetchedCourses);
+
+      fetchedCourses.forEach(course => {
+        fetchProgress(course._id);
+        fetchLessons(course._id);
+      });
     };
+
     fetchCourses();
   }, []);
 
-  
+
   const activeCourses = courses.filter(course => {
     const progress = courseProgress[course._id] ?? 0;
     return progress > 0 && progress < 100;
@@ -83,7 +100,7 @@ export default function StudentDashboard() {
 
       <main className="flex-1 p-6 lg:p-10 overflow-y-auto">
         <div className="max-w-7xl mx-auto space-y-10">
-          
+
           {/* BANNER BIENVENUE */}
           <div className="bg-linear-to-r from-slate-950 via-indigo-950 to-slate-950 rounded-3xl p-8 text-white shadow-xl border border-slate-800">
             <div className="space-y-2 max-w-xl">
@@ -95,6 +112,17 @@ export default function StudentDashboard() {
 
           {/* SECTION STATISTIQUES GLOBALES */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+
+            <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600">
+                <HiCheckCircle size={24} />
+              </div>
+              <div>
+                <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Terminés</p>
+                <p className="text-2xl font-bold text-slate-800">{completedCoursesCount} / {courses.length}</p>
+              </div>
+            </div>
+
             <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
               <div className="p-3 rounded-xl bg-amber-50 text-amber-600">
                 <HiPlay size={24} />
@@ -105,15 +133,7 @@ export default function StudentDashboard() {
               </div>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
-              <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600">
-                <HiCheckCircle size={24} />
-              </div>
-              <div>
-                <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Terminés</p>
-                <p className="text-2xl font-bold text-slate-800">{completedCoursesCount}</p>
-              </div>
-            </div>
+
 
             <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-4">
               <div className="p-3 rounded-xl bg-slate-100 text-slate-500">
@@ -121,7 +141,7 @@ export default function StudentDashboard() {
               </div>
               <div>
                 <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Pas encore débutés</p>
-                <p className="text-2xl font-bold text-slate-800">{notStartedCount} <span className="text-xs text-slate-400 font-normal">(masqués)</span></p>
+                <p className="text-2xl font-bold text-slate-800">{notStartedCount}</p>
               </div>
             </div>
           </div>
@@ -134,7 +154,7 @@ export default function StudentDashboard() {
               <span className="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
               <h2 className="text-xl font-bold text-slate-800">En cours d'apprentissage ({activeCourses.length})</h2>
             </div>
-            
+
             {activeCourses.length === 0 ? (
               <div className="bg-white rounded-2xl p-8 border border-dashed border-slate-200 text-center text-slate-500 text-sm">
                 Aucun cours en cours actuellement. Lancez un nouveau cours pour le voir apparaître ici !
@@ -160,8 +180,7 @@ export default function StudentDashboard() {
                             {course.title}
                           </h3>
                           <div className="flex items-center gap-4 text-xs text-slate-400 mt-2 font-medium">
-                            <div className="flex items-center gap-1"><HiClock size={14} />{course.duration}</div>
-                            <div className="flex items-center gap-1"><HiAcademicCap size={14} />{course.lessons} leçons</div>
+                            <div className="flex items-center gap-1"><HiAcademicCap size={14} />{lessonsCount[course._id] ?? 0} leçons</div>
                           </div>
                         </div>
 
@@ -192,7 +211,7 @@ export default function StudentDashboard() {
             <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
               🏆 Cours terminés ({completedCoursesCount})
             </h2>
-            
+
             {completedCoursesCount === 0 ? (
               <div className="bg-white rounded-2xl p-8 border border-dashed border-slate-200 text-center text-slate-400 text-sm">
                 Vos cours complétés à 100% s'afficheront ici. Donnez le meilleur de vous-même ! 💪
@@ -237,6 +256,7 @@ export default function StudentDashboard() {
               </div>
             )}
           </div>
+
 
         </div>
       </main>
