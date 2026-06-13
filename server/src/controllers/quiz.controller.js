@@ -1,4 +1,5 @@
 const Quiz = require("../models/Quiz");
+const {quizSchema} = require("../validators/quiz.validator");
 
 const importQuiz = async (req, res) => {
   try {
@@ -21,13 +22,26 @@ const importQuiz = async (req, res) => {
         .json({message: "Only JSON or CSV files are accepted !"});
     }
 
-    const quiz = await Quiz.create({
+    const payload = {
       title: quizData.title || req.body.title,
       courseId: quizData.courseId || req.body.courseId,
       lessonId: quizData.lessonId || req.body.lessonId || null,
       questions: quizData.questions,
       passingScore: quizData.passingScore || req.body.passingScore,
-    });
+    };
+
+    const result = quizSchema.safeParse(payload);
+    if (!result.success) {
+      return res.status(400).json({
+        message: "Validation failed",
+        errors: result.error.issues.map((e) => ({
+          field: e.path.join("."),
+          message: e.message,
+        })),
+      });
+    }
+
+    const quiz = await Quiz.create(result.data);
 
     res.status(201).json({
       message: "Quiz imported",
