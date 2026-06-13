@@ -1,4 +1,4 @@
-import { useState} from 'react'
+import { useEffect, useState} from 'react'
 import { useParams, useNavigate } from "react-router-dom";
 import axios from 'axios';
 import Sidebar from './Sidebar'
@@ -8,6 +8,7 @@ import { IoArrowBackOutline } from 'react-icons/io5'
 function AdminCreateQuiz () {
   const {courseId, lessonId} = useParams();
   const navigate = useNavigate();
+  const [existingQuizzes, setExistingQuizzes] = useState([]);
 
   const [title, setTitle] = useState("");
   const [passingScore, setPassingScore] = useState(80);
@@ -57,7 +58,7 @@ function AdminCreateQuiz () {
 
     try {
       const token = localStorage.getItem("token");
-      await axios.post("/api/quizzes", {
+      const res = await axios.post("/api/quizzes", {
         title,
         courseId,
         lessonId: lessonId || null,
@@ -68,6 +69,7 @@ function AdminCreateQuiz () {
           Authorization: `Bearer ${token}`
         },
       });
+      setExistingQuizzes((prev) => [...prev, res.data.quiz]);
       setStatus("Quiz created and published successfully!");
       setTitle("");
       setQuestions([]);
@@ -77,8 +79,22 @@ function AdminCreateQuiz () {
       setIsSubmitting(false);
     }
   };
-
-
+  useEffect(() => {
+    const fetchQuizzes = async() => {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await axios.get(`/api/quizzes/lesson/${lessonId}`,{
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
+        setExistingQuizzes(res.data.quizzes);
+      } catch (error) {
+        setError(error.response?.data?.message || "Error fetching quizzes")
+      }
+    }
+    fetchQuizzes();
+  },[lessonId]);
 
 
   return(
@@ -176,6 +192,27 @@ function AdminCreateQuiz () {
 
           {status && <p className="text-green-600 text-sm font-medium text-center bg-green-50 p-2 rounded-full">{status}</p>}
           {error && <p className="text-red-600 text-sm font-medium text-center bg-red-50 p-2 rounded-full">{error}</p>}
+        </div>
+        <div className="mt-8 border-t border-gray-200 pt-6">
+          <h3 className="text-lg font-bold text-gray-800 mb-4">Live Quizzes for this Lesson</h3>
+          
+          {existingQuizzes.length === 0 ? (
+            <p className="text-sm text-gray-400 italic">No live quiz active for this lesson yet.</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {existingQuizzes.map((quiz) => (
+                <div key={quiz._id} className="bg-purple-50 border border-purple-200 rounded-xl p-5 shadow-sm">
+                  <div className="flex justify-between items-center mb-2">
+                    <h4 className="text-md font-bold text-purple-900">{quiz.title}</h4>
+                    <span className="bg-purple-200 text-purple-800 text-xs px-2.5 py-1 rounded-full font-semibold">
+                      Passing Score: {quiz.passingScore}%
+                    </span>
+                  </div>
+                  <p className="text-sm text-purple-700">📋 Total Questions: {quiz.questions?.length || 0}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </main>
     </div>
