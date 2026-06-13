@@ -96,6 +96,25 @@ function AdminCreateQuiz () {
     fetchQuizzes();
   },[lessonId]);
 
+  const handleClickDeleteQuiz = async (quizId) => {
+    const windowConferm = window.confirm("Are you sure you want to delete this quiz completely from the server?");
+    if (!windowConferm) {
+      console.log("Delete operation canceled by Admin");
+      return;
+    }
+    try {
+      const token = localStorage.getItem("token");
+      const res = await axios.delete(`/api/quizzes/${quizId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      setStatus(res.data.message || "Quiz deleted successfully");
+      setExistingQuizzes((prev) => prev.filter((quiz) => quiz._id !==quizId));
+    } catch (error) {
+      setError(error.response?.data?.message || "Failed to delete quiz");
+    }
+  }
 
   return(
    <div className="flex min-h-screen bg-gray-50">
@@ -193,22 +212,56 @@ function AdminCreateQuiz () {
           {status && <p className="text-green-600 text-sm font-medium text-center bg-green-50 p-2 rounded-full">{status}</p>}
           {error && <p className="text-red-600 text-sm font-medium text-center bg-red-50 p-2 rounded-full">{error}</p>}
         </div>
+        
         <div className="mt-8 border-t border-gray-200 pt-6">
           <h3 className="text-lg font-bold text-gray-800 mb-4">Live Quizzes for this Lesson</h3>
-          
+  
           {existingQuizzes.length === 0 ? (
             <p className="text-sm text-gray-400 italic">No live quiz active for this lesson yet.</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {existingQuizzes.map((quiz) => (
-                <div key={quiz._id} className="bg-purple-50 border border-purple-200 rounded-xl p-5 shadow-sm">
-                  <div className="flex justify-between items-center mb-2">
+                <div key={quiz._id} className="bg-purple-50 border border-purple-200 rounded-xl p-5 shadow-sm space-y-4">
+                  <div className="flex justify-between items-center mb-2 border-b border-purple-200/60 pb-2">
                     <h4 className="text-md font-bold text-purple-900">{quiz.title}</h4>
                     <span className="bg-purple-200 text-purple-800 text-xs px-2.5 py-1 rounded-full font-semibold">
                       Passing Score: {quiz.passingScore}%
                     </span>
                   </div>
-                  <p className="text-sm text-purple-700">📋 Total Questions: {quiz.questions?.length || 0}</p>
+                  <div className="space-y-3">
+                    {quiz.questions?.map((q, qIdx) => (
+                      <div key={q._id || qIdx} className="bg-white/80 p-3 rounded-lg border border-purple-100 space-y-1.5">
+                        <p className="text-sm font-semibold text-gray-800">
+                          Q{qIdx + 1}: {q.question}
+                        </p>
+                        <div className="grid grid-cols-2 gap-1.5 pl-2">
+                          {q.options?.map((opt, oIdx) => {
+                            const isCorrect = q.correctAnswers?.includes(opt);
+                            return (
+                              <div 
+                                key={oIdx} 
+                                className={`text-xs p-1.5 rounded border transition ${
+                                  isCorrect 
+                                    ? "bg-green-50 border-green-300 text-green-700 font-medium" 
+                                    : "bg-gray-50/50 border-gray-200 text-gray-600"
+                                }`}
+                              >
+                                {String.fromCharCode(65 + oIdx)}: {opt} {isCorrect && "✔"}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                    <div className="pt-3 border-t border-purple-200/60 flex justify-end">
+                      <button
+                        onClick={() => handleClickDeleteQuiz(quiz._id)}
+                        className="flex items-center gap-2 border border-red-500 text-red-500 py-1.5 px-4 rounded-lg text-xs font-medium hover:bg-red-600 hover:text-white transition cursor-pointer"
+                      >
+                        <span>Delete Quiz</span>
+                      </button>
+                    </div>
                 </div>
               ))}
             </div>
