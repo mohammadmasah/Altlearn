@@ -164,7 +164,8 @@ David (Person A) - Backend
 - Authentication: signup, login and JWT
 - User management
 - Admin routes
-  Shanisya (Person B) - Backend
+  
+Shanisya (Person B) - Backend
 
 - Courses, lessons and quizzes: models, routes and controllers
 - Quiz import from JSON and CSV files
@@ -173,7 +174,8 @@ David (Person A) - Backend
 - Students dashboard
 - Zod validation across the routes
 - Jest and supertest tests
-  Mohammad (Person C) - Frontend
+
+Mohammad (Person C) - Frontend
 
 - All the React pages
 - Client-side routing
