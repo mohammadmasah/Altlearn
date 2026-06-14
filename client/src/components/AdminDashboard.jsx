@@ -74,7 +74,7 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
 
             <div className="bg-linear-to-b from-[#111327] to-[#0d0f1f] p-6 rounded-2xl border border-slate-800/60 flex flex-col justify-between h-32 relative overflow-hidden group">
               <div className="absolute -right-4 -bottom-4 text-indigo-500/5 group-hover:scale-110 transition-transform duration-300">
@@ -112,16 +112,6 @@ export default function AdminDashboard() {
               <div>
                 <p className="text-2xl font-bold text-white tracking-tight">{stats.courses}</p>
                 <p className="text-[11px] text-slate-500 font-medium mt-0.5">Total des Cours</p>
-              </div>
-            </div>
-
-            <div className="bg-linear-to-b from-[#111327] to-[#0d0f1f] p-6 rounded-2xl border border-slate-800/60 flex flex-col justify-between h-32 relative overflow-hidden group">
-              <div className="text-[#38bdf8] bg-sky-500/10 w-7 h-7 rounded-lg flex items-center justify-center">
-                <MdDashboard size={16} />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-white tracking-tight">Actif</p>
-                <p className="text-[11px] text-slate-500 font-medium mt-0.5">Statut Système</p>
               </div>
             </div>
 
