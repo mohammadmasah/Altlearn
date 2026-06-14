@@ -10,9 +10,8 @@ import Courses from './components/Courses'
 import Lesson from './components/Lesson'
 import StudentCours from "./components/StudentCours";
 import StudentList from "./components/StudentList";
-import AdminList from "./components/AdminList";
-import AdminCreateQuiz from './components/AdminCreateQuiz'
-
+import CoursPage from '../src/Pages/Admin/CoursPgage';
+import AdminCreateQuiz from "./components/AdminCreateQuiz";
 import CompletedCours from "./components/CompletedCours";
 import Verify from './components/Verify';
 import LessonPage from "./components/LessonPage";
@@ -41,7 +40,6 @@ function App() {
           </ProtectedRoute>
         } />
 
-
         <Route path="/admin/sidebar" element={
           <ProtectedRoute requiredRole="admin">
             <AdminDashboard />
@@ -57,12 +55,6 @@ function App() {
         <Route path="/admin/students" element={
           <ProtectedRoute requiredRole="admin">
             <StudentList />
-          </ProtectedRoute>
-        } />
-
-        <Route path="/admin/admins" element={
-          <ProtectedRoute requiredRole="admin">
-            <AdminList />
           </ProtectedRoute>
         } />
 
@@ -92,6 +84,12 @@ function App() {
           </ProtectedRoute>
         } />
 
+        <Route path="/admin/courses/:courseId" element={
+          <ProtectedRoute requiredRole="admin">
+            <CoursPage />
+          </ProtectedRoute>
+        } />
+
         <Route path="/student/cours/:courseId/lessons" element={
           <ProtectedRoute requiredRole="student">
             <LessonPage />
@@ -104,9 +102,7 @@ function App() {
           </ProtectedRoute>
         } />
 
-
       </Routes>
-
     </BrowserRouter>
   )
 }

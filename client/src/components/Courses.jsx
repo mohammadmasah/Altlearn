@@ -1,13 +1,13 @@
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 import Sidebar from "./Sidebar";
 import axios from "axios";
 import ReadMoreParagraph from "./ReadMoreParagraph";
-import {CiEdit} from "react-icons/ci";
-import {MdDeleteOutline, MdDashboard} from "react-icons/md";
-import {IoCreateOutline} from "react-icons/io5";
-import {HiUserGroup, HiArrowRight, HiAcademicCap} from "react-icons/hi2";
-import {SiN8N} from "react-icons/si";
-import {useNavigate} from "react-router-dom";
+import { CiEdit } from "react-icons/ci";
+import { MdDeleteOutline, MdDashboard } from "react-icons/md";
+import { IoCreateOutline } from "react-icons/io5";
+import { HiUserGroup, HiArrowRight, HiAcademicCap } from "react-icons/hi2";
+import { SiN8N } from "react-icons/si";
+import { useNavigate } from "react-router-dom";
 
 function Courses() {
   const [title, setTitle] = useState("");
@@ -91,7 +91,7 @@ function Courses() {
           imageUrl,
         },
         {
-          headers: {Authorization: `Bearer ${token}`},
+          headers: { Authorization: `Bearer ${token}` },
         },
       );
       setStatus("Les cours ont été mis à jour avec succès");
@@ -106,7 +106,7 @@ function Courses() {
     } catch (error) {
       setError(
         error.response?.data?.message ||
-          "Le cours de mise à jour n'est pas réussi",
+        "Le cours de mise à jour n'est pas réussi",
       );
     }
   };
@@ -117,7 +117,7 @@ function Courses() {
     setDescription(course.description);
     setCategory(course.category);
     setImageUrl(course.imageUrl);
-    window.scrollTo({top: 0, behavior: "smooth"});
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleClickDelete = async (id) => {
@@ -360,7 +360,7 @@ function Courses() {
 
                     <button
                       onClick={() =>
-                        navigate(`/admin/courses/${course._id}/lessons`)
+                        navigate(`/admin/courses/${course._id}`)
                       }
                       className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-xs font-bold bg-indigo-600/10 text-indigo-400 hover:bg-indigo-600 hover:text-white border border-indigo-500/20 transition-all duration-200"
                     >

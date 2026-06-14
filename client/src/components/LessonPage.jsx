@@ -11,6 +11,11 @@ export default function LessonPage() {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [loading, setLoading] = useState(true);
 
+    const [activeQuiz, setActiveQuiz] = useState(null);
+    const [quizAnswers, setQuizAnswers] = useState({});
+    const [quizResult, setQuizResult] = useState(null);
+    const [quizPending, setQuizPending] = useState(null);
+
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -53,8 +58,45 @@ export default function LessonPage() {
         }
     };
 
-    const handleNext = () => {
+    const submitQuiz = async () => {
+        const quiz = activeQuiz;
+        let correct = 0;
+
+        quiz.questions.forEach((q, i) => {
+            if (quizAnswers[i] === q.correctAnswers[0]) correct++;
+        });
+
+        const score = Math.round((correct / quiz.questions.length) * 100);
+        const passed = score >= quiz.passingScore;
+
+        // Enregistrer l'attempt
+        await axios.post(`/api/attempts`, {
+            quizId: quiz._id,
+            score,
+            passed,
+            answers: quiz.questions.map((q, i) => ({
+                questionId: q._id,
+                selected: [quizAnswers[i]]
+            }))
+        }, { headers: { Authorization: `Bearer ${token}` } });
+
+        setQuizResult({ score, passed, passingScore: quiz.passingScore });
+    };
+
+    const handleNext = async () => {
         const finishedLessonId = lessons[currentIndex]._id;
+
+        try {
+            const res = await axios.get(`/api/quizzes/lesson/${finishedLessonId}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (res.data.quizzes && res.data.quizzes.length > 0) {
+                setQuizPending(res.data.quizzes[0]);
+                return;
+            }
+        } catch (error) {
+            console.error("Erreur quiz", error);
+        }
 
         if (currentIndex === lessons.length - 1) {
             saveProgress(currentIndex, finishedLessonId);
@@ -107,9 +149,9 @@ export default function LessonPage() {
 
     return (
         <div className="min-h-screen bg-[#070913] flex flex-col lg:flex-row antialiased font-sans text-slate-200">
-            
+
             <div className="flex-1 flex flex-col min-w-0 relative">
-                
+
                 <header className="bg-[#0b0d1b] border-b border-slate-900 px-6 py-4 flex items-center justify-between sticky top-0 z-20 shadow-md">
                     <div className="flex items-center gap-4 min-w-0">
                         <Link
@@ -142,9 +184,9 @@ export default function LessonPage() {
 
                 <main className="flex-1 overflow-y-auto px-6 py-10 md:px-12 lg:px-16 max-w-4xl mx-auto w-full pb-32">
                     <article className="prose prose-invert max-w-none prose-headings:text-white prose-headings:font-bold prose-headings:tracking-tight prose-p:text-slate-300 prose-p:leading-relaxed prose-a:text-indigo-400 hover:prose-a:text-indigo-300 prose-strong:text-white prose-img:rounded-2xl border border-transparent">
-                        <div 
+                        <div
                             className="space-y-4 text-slate-300 selection:bg-indigo-500/30"
-                            dangerouslySetInnerHTML={{ __html: currentLesson.htmlContent }} 
+                            dangerouslySetInnerHTML={{ __html: currentLesson.htmlContent }}
                         />
                     </article>
                 </main>
@@ -213,6 +255,88 @@ export default function LessonPage() {
                     })}
                 </nav>
             </aside>
+
+            {quizPending && !activeQuiz && (
+                <div className="fixed inset-0 bg-[#070913]/90 z-50 flex items-center justify-center p-8">
+                    <div className="max-w-md w-full bg-[#111327] rounded-2xl p-8 text-center space-y-6 border border-indigo-500/20">
+                        <div className="w-16 h-16 rounded-2xl bg-indigo-500/10 flex items-center justify-center mx-auto">
+                            <span className="text-3xl">📝</span>
+                        </div>
+                        <div className="space-y-2">
+                            <h2 className="text-xl font-black text-white">Quiz à venir</h2>
+                            <p className="text-slate-400 text-sm">
+                                La prochaine étape est un quiz — <span className="text-indigo-400 font-semibold">{quizPending.title}</span>.
+                                Vous devez obtenir au moins <span className="text-indigo-400 font-semibold">{quizPending.passingScore}%</span> pour continuer.
+                            </p>
+                        </div>
+                        <div className="flex gap-3">
+                            <button onClick={() => setQuizPending(null)}
+                                className="flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-400 border border-slate-800 hover:bg-slate-800 transition">
+                                Relire la leçon
+                            </button>
+                            <button onClick={() => { setActiveQuiz(quizPending); setQuizPending(null); }}
+                                className="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition">
+                                Commencer le quiz
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {activeQuiz && !quizResult && (
+                <div className="fixed inset-0 bg-[#070913] z-50 overflow-y-auto p-8">
+                    <div className="max-w-2xl mx-auto space-y-6">
+                        <h2 className="text-xl font-bold text-white">{activeQuiz.title}</h2>
+                        {activeQuiz.questions.map((q, i) => (
+                            <div key={i} className="bg-[#111327] rounded-xl p-6 space-y-3">
+                                <p className="text-sm font-semibold text-white">{q.question}</p>
+                                {q.options.map((opt, j) => (
+                                    <button key={j}
+                                        onClick={() => setQuizAnswers(prev => ({ ...prev, [i]: opt }))}
+                                        className={`w-full text-left px-4 py-2.5 rounded-xl text-sm border transition-all ${quizAnswers[i] === opt ? "border-indigo-500 bg-indigo-500/10 text-white" : "border-slate-800 text-slate-400 hover:border-slate-600"}`}
+                                    >
+                                        {opt}
+                                    </button>
+                                ))}
+                            </div>
+                        ))}
+                        <button onClick={submitQuiz}
+                            className="w-full py-3 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition">
+                            Soumettre le quiz
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {quizResult && (
+                <div className="fixed inset-0 bg-[#070913] z-50 flex flex-col items-center justify-center p-8">
+                    <div className="max-w-md w-full bg-[#111327] rounded-2xl p-8 text-center space-y-4 border border-slate-800">
+                        <p className="text-4xl font-black text-white">{quizResult.score}%</p>
+                        <p className={`text-sm font-bold ${quizResult.passed ? "text-emerald-400" : "text-rose-400"}`}>
+                            {quizResult.passed ? "Quiz réussi ✓" : `Échec — minimum requis : ${quizResult.passingScore}%`}
+                        </p>
+                        <button onClick={() => {
+                            setActiveQuiz(null);
+                            setQuizResult(null);
+                            setQuizAnswers({});
+                            if (quizResult.passed) {
+                                const finishedLessonId = lessons[currentIndex]._id;
+                                if (currentIndex === lessons.length - 1) {
+                                    saveProgress(currentIndex, finishedLessonId);
+                                    navigate(`/student/cours/${courseId}/completed`);
+                                } else {
+                                    const newIndex = currentIndex + 1;
+                                    setCurrentIndex(newIndex);
+                                    saveProgress(newIndex, finishedLessonId);
+                                }
+                            }
+                        }}
+                            className={`w-full py-3 rounded-xl text-sm font-bold text-white transition ${quizResult.passed ? "bg-emerald-600 hover:bg-emerald-500" : "bg-rose-600 hover:bg-rose-500"}`}>
+                            {quizResult.passed ? "Continuer" : "Réessayer"}
+                        </button>
+                    </div>
+                </div>
+            )}
 
         </div>
     );
