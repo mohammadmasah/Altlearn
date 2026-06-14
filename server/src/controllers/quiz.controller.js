@@ -12,12 +12,12 @@ const importQuiz = async (req, res) => {
 
         let quizData;
 
-        if(fileType === "json") {
+        if (fileType === "json") {
             quizData = JSON.parse(fileContent);
         } else if (fileType === "csv") {
             quizData = parseCSV(fileContent, req.body);
         } else {
-            return res.status(400).json({message: "Only JSON or CSV files are accepted !"})
+            return res.status(400).json({message: "Only JSON or CSV files are accepted !"});
         }
 
         const quiz = await Quiz.create({
@@ -28,17 +28,13 @@ const importQuiz = async (req, res) => {
             passingScore: quizData.passingScore || req.body.passingScore,
         });
 
-        res.status(201).json({
-            message: "Quiz imported",
-            quiz, 
-        });
+        res.status(201).json({ message: "Quiz imported", quiz });
     } catch (error) {
         res.status(500).json({message: "Server error", error: error.message});
     }
 };
 
 
-// Helper function parseCSV here
 const parseCSV = (content, body) => {
     const lines = content.trim().split("\n");
     const questions = [];
@@ -66,21 +62,21 @@ const getQuiz = async (req, res) => {
     try {
         const quiz = await Quiz.findById(req.params.id);
 
-        if(!quiz) {
+        if (!quiz) {
             return res.status(404).json({message: "Quiz ain't found!"});
         }
 
-        res.status(200).json({
-            message: "Quiz returned",
-            quiz,
-        });
+        res.status(200).json({ message: "Quiz returned", quiz });
     } catch (error) {
         res.status(500).json({message: "Server error", error: error.message});
     }
 };
+
+
 const createQuiz = async (req, res) => {
     try {
-        const { title, courseId, lessonId, passingScore, questions } = req.body;
+        const {title, courseId, lessonId, passingScore, questions} = req.body;
+
         const quiz = await Quiz.create({
             title,
             courseId,
@@ -88,61 +84,64 @@ const createQuiz = async (req, res) => {
             questions,
             passingScore: Number(passingScore),
         });
-        res.status(201).json({ message: "Quiz created", quiz });
+
+        res.status(201).json({message: "Quiz created", quiz});
     } catch (error) {
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({message: "Server error", error: error.message});
     }
 };
 
+
 const getQuizByLesson = async (req, res) => {
     try {
-        const quizzes = await Quiz.find({ lessonId: req.params.lessonId });
-        res.status(200).json({ quizzes });
+        const quizzes = await Quiz.find({lessonId: req.params.lessonId});
+        res.status(200).json({quizzes});
     } catch (error) {
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({message: "Server error", error: error.message});
     }
 };
+
 
 const deleteQuiz = async (req, res) => {
     try {
         const quiz = await Quiz.findById(req.params.id);
 
         if (!quiz) {
-            return res.status(404).json({ message: "Quiz not found!" });
+            return res.status(404).json({message: "Quiz not found!"});
         }
 
         await Quiz.findByIdAndDelete(req.params.id);
 
-        res.status(200).json({ message: "Quiz deleted successfully" });
+        res.status(200).json({message: "Quiz deleted successfully"});
     } catch (error) {
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({message: "Server error", error: error.message});
     }
 };
 
+
 const updateQuiz = async (req, res) => {
     try {
-        const { title, passingScore, questions } = req.body;
-        
+        const {title, passingScore, questions} = req.body;
+
         const updatedQuiz = await Quiz.findByIdAndUpdate(
             req.params.id,
             {
                 title,
                 passingScore: Number(passingScore),
-                questions
+                questions,
             },
-            { new: true }
+            {new: true},
         );
 
         if (!updatedQuiz) {
-            return res.status(404).json({ message: "Quiz not found!" });
+            return res.status(404).json({message: "Quiz not found!"});
         }
 
-        res.status(200).json({ message: "Quiz updated successfully", quiz: updatedQuiz });
+        res.status(200).json({message: "Quiz updated successfully", quiz: updatedQuiz});
     } catch (error) {
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({message: "Server error", error: error.message});
     }
 };
-
 
 
 module.exports = { importQuiz, getQuiz, createQuiz, getQuizByLesson, deleteQuiz, updateQuiz };
