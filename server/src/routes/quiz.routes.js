@@ -3,7 +3,6 @@ const router = express.Router();
 const multer = require("multer");
 const { importQuiz, getQuiz, createQuiz, getQuizByLesson, deleteQuiz, updateQuiz } = require("../controllers/quiz.controller");
 const { protect, isAdmin } = require("../middleware/auth.middleware");
-
 const validate = require("../middleware/validate.middleware");
 const { quizSchema } = require("../validators/quiz.validator");
 

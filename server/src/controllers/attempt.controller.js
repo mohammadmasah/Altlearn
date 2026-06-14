@@ -75,6 +75,22 @@ const createAttempt = async (req, res) => {
     }
 };
 
-module.exports = { getStudentResults, createAttempt, getAttemptsByCourse };
+const getStudentAttemptsByCourse = async (req, res) => {
+    try {
+        const { studentId, courseId } = req.params;
 
+        const quizzes = await Quiz.find({ courseId });
+        const quizIds = quizzes.map(q => q._id);
 
+        const attempts = await Attempt.find({
+            studentId,
+            quizId: { $in: quizIds }
+        }).populate("quizId", "title passingScore");
+
+        res.status(200).json({ attempts });
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
+module.exports = { getStudentResults, createAttempt, getAttemptsByCourse, getStudentAttemptsByCourse };

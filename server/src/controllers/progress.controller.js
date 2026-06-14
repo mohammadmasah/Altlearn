@@ -44,5 +44,17 @@ const saveProgress = async (req, res) => {
     }
 };
 
-module.exports = { getProgress, saveProgress }
+const getStudentProgress = async (req, res) => {
+    try {
+        const progresses = await Progress.find({
+            studentId: req.params.studentId
+        }).populate("courseId", "title category");
+
+        res.status(200).json({ progresses });
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
+module.exports = { getProgress, saveProgress, getStudentProgress }
 
