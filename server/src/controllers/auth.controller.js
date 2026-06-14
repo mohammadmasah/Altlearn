@@ -6,9 +6,8 @@ const register = async (req, res) => {
         const { firstname, lastname, email, password, role } = req.body;
 
         const userExist = await User.findOne({ email });
-
         if (userExist) {
-            return res.status(409).json({ message: "Email already exist" })
+            return res.status(409).json({ message: "Email already exist" });
         }
 
         const user = await User.create({ firstname, lastname, email, password, role });
@@ -35,10 +34,9 @@ const login = async (req, res) => {
 
         const user = await User.findOne({ email });
         if (!user) {
-            return res.status(400).json({ message: "Invalid email" })
+            return res.status(400).json({ message: "Invalid email" });
         }
 
-        // pending vs rejected
         if (user.status === "pending") {
             return res.status(403).json({
                 message: "Your account is pending by admin approval"
@@ -53,7 +51,7 @@ const login = async (req, res) => {
 
         const isMatch = await user.comparePassword(password);
         if (!isMatch) {
-            res.status(400).json({ message: "Invalid password" })
+            return res.status(400).json({ message: "Invalid password" });
         }
 
         if (user.status !== "approved") {
@@ -66,7 +64,8 @@ const login = async (req, res) => {
             { id: user._id, role: user.role },
             process.env.JWT_SECRET,
             { expiresIn: process.env.JWT_EXPIRES_IN }
-        )
+        );
+
         res.status(200).json({
             message: "Connexion successful",
             token,
@@ -78,7 +77,8 @@ const login = async (req, res) => {
                 role: user.role,
                 isFirstLogin: user.isFirstLogin
             }
-        })
+        });
+
     } catch (error) {
         res.status(500).json({ message: "Server error", error: error.message });
     }

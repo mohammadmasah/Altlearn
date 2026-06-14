@@ -155,6 +155,90 @@ The tests send bad data to the courses, lessons and quizzes routes and check tha
 | `/api/admin`    | admin actions             |
 | `/api/progress` | student progress          |
 
+
+# Database Schema — CoreLab
+
+## User
+| Field | Type | Description |
+|-------|------|-------------|
+| _id | ObjectId | Unique identifier |
+| firstname | String | First name |
+| lastname | String | Last name |
+| email | String | Unique email |
+| password | String | Hashed password (bcrypt) |
+| role | String | `admin` or `student` |
+| status | String | `pending`, `approved`, `rejected` |
+| isFirstLogin | Boolean | First login flag |
+| courses | ObjectId[] | Ref → Course |
+
+## Course
+| Field | Type | Description |
+|-------|------|-------------|
+| _id | ObjectId | Unique identifier |
+| title | String | Course title |
+| description | String | Course description |
+| category | String | `Tech`, `Culture`, `First Aid`, `Other` |
+| imageUrl | String | Image URL |
+| cohorts | ObjectId[] | Ref → User (assigned students) |
+
+## Lesson
+| Field | Type | Description |
+|-------|------|-------------|
+| _id | ObjectId | Unique identifier |
+| title | String | Lesson title |
+| htmlContent | String | HTML content |
+| courseId | ObjectId | Ref → Course |
+| availableFrom | Date | Availability date |
+| order | Number | Order within the course |
+
+## Quiz
+| Field | Type | Description |
+|-------|------|-------------|
+| _id | ObjectId | Unique identifier |
+| title | String | Quiz title |
+| courseId | ObjectId | Ref → Course |
+| lessonId | ObjectId | Ref → Lesson (optional) |
+| questions | Array | List of questions |
+| passingScore | Number | Minimum score to pass (0-100) |
+
+## Attempt
+| Field | Type | Description |
+|-------|------|-------------|
+| _id | ObjectId | Unique identifier |
+| studentId | ObjectId | Ref → User |
+| quizId | ObjectId | Ref → Quiz |
+| score | Number | Score obtained (0-100) |
+| passed | Boolean | Pass or fail |
+| answers | Array | Student answers |
+
+## Progress
+| Field | Type | Description |
+|-------|------|-------------|
+| _id | ObjectId | Unique identifier |
+| studentId | ObjectId | Ref → User |
+| courseId | ObjectId | Ref → Course |
+| lastLessonIndex | Number | Last lesson viewed |
+| completedLessons | ObjectId[] | Ref → Lesson |
+| totalLessons | Number | Total lessons in course |
+| completed | Boolean | Course completed flag |
+
+## Notification
+| Field | Type | Description |
+|-------|------|-------------|
+| _id | ObjectId | Unique identifier |
+| userId | ObjectId | Ref → User |
+| lessonId | ObjectId | Ref → Lesson |
+| message | String | Notification message |
+| read | Boolean | Read or unread |
+
+## Relationships
+- **User** → **Course** : a student is assigned to multiple courses (`cohorts`)
+- **Course** → **Lesson** : a course contains multiple lessons (`courseId`)
+- **Lesson** → **Quiz** : a quiz is linked to a lesson (`lessonId`)
+- **User** → **Attempt** : a student takes multiple quiz attempts (`studentId`)
+- **User** → **Progress** : a student has one progress record per course
+- **User** → **Notification** : a student receives notifications for new lessons
+
 ## Team and responsibilities
 
 The project was built by three people. The list below is each person's main focus. Roles stayed flexible, and we coordinated daily, since the frontend can only be wired once the matching backend routes are ready.

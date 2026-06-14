@@ -16,4 +16,4 @@ router.patch("/:id", protect, isAdmin, updateUser);
 router.patch("/:id/password", protect, updatePassword);
 router.patch("/:id/firstlogin", protect, isAdmin, firstLoginFalse);
 
-module.exports = router
+module.exports = router;
