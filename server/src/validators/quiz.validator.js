@@ -25,4 +25,6 @@ const quizSchema = z.object({
     .min(1, "at least one question is required"),
 });
 
-module.exports = {quizSchema};
+const quizUpdateSchema = quizSchema.partial();
+
+module.exports = {quizSchema, quizUpdateSchema};
