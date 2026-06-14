@@ -19,6 +19,9 @@ function AdminCreateQuiz () {
   const [questionText, setQuestionText] = useState("");
   const [options, setOptions] = useState(["", "", "", ""]);
   const [correctAnswer, setCorrectAnswer] = useState("");
+  const [editingQuizId, setEditingQuizId] = useState(null);
+  const [editingQuestionIndex, setEditingQuestionIndex] = useState(null);
+  
 
   const handleOptionChange = (index, value) => {
     const updateOption = [...options];
@@ -32,18 +35,25 @@ function AdminCreateQuiz () {
       setError("Please write a question and select the correct answer.");
       return;
     }
-    const newQuestion = {
+    const currentQuestion = {
       question: questionText,
       options: [...options],
       correctAnswers: [correctAnswer],
     }
-    setQuestions((prev) => [...prev, newQuestion]);
-
+    if (editingQuestionIndex !== null) {
+      setQuestions((prev) => 
+        prev.map((q, idx) => (idx === editingQuestionIndex ? currentQuestion : q))
+    );
+    setEditingQuestionIndex(null);
+    setStatus("Question updated in the list");
+    } else{
+      setQuestions((prev) => [...prev, currentQuestion]);
+      setStatus("Question added to the temporary list");
+    }
     setQuestionText("");
     setOptions(["", "", "", ""]);
     setCorrectAnswer("");
     setError("");
-    setStatus("Question added to the temporary list!");
   };
 
   const handleFinalSubmit = async (e) => {
@@ -115,8 +125,74 @@ function AdminCreateQuiz () {
       setError(error.response?.data?.message || "Failed to delete quiz");
     }
   }
+  const startEditQuiz = (quiz) => {
+    setEditingQuizId(quiz._id);
+    setTitle(quiz.title);
+    setPassingScore(quiz.passingScore);
+    setQuestions(quiz.questions || []); 
+    setQuestionText("");
+    setOptions(["", "", "", ""]);
+    setCorrectAnswer("");
+    setEditingQuestionIndex(null);
 
-  return(
+
+    setStatus(`Editing mode active for: "${quiz.title}" 📝`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const handleUpdateQuizSubmit = async (e) => {
+    e.preventDefault();
+    const currentQuestion = {
+      question: questionText,
+      options: [...options],
+      correctAnswers: [correctAnswer],
+    };
+    let updatedQuestions = [...questions];
+    if (editingQuestionIndex !== null) {
+      updatedQuestions = updatedQuestions.map((q, idx) => 
+        idx === editingQuestionIndex ? currentQuestion : q
+      );
+    } else if (questionText.trim()) {
+      updatedQuestions.push(currentQuestion);
+    }
+
+    if (updatedQuestions.length === 0) {
+      setError("Please add at least one question before updating.");
+      return;
+    }
+    
+    setIsSubmitting(true);
+    setError("");
+    setStatus("");
+
+    try {
+      const token = localStorage.getItem("token");
+      const res = await axios.put(`/api/quizzes/${editingQuizId}`, {
+        title,
+        passingScore: Number(passingScore),
+        questions: updatedQuestions,
+      }, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      setStatus("Quiz updated successfully");
+      setExistingQuizzes((prev) => prev.map((q) => q._id === editingQuizId ? res.data.quiz : q));
+      setEditingQuizId(null);
+      setEditingQuestionIndex(null);
+      setTitle("");
+      setPassingScore(80);
+      setQuestions([]);
+      setQuestionText("");
+      setOptions(["", "", "", ""]);
+      setCorrectAnswer("");
+    } catch (error) {
+      setError(error.response?.data?.message || "Failed to update quiz");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+ return(
    <div className="flex min-h-screen bg-gray-50">
       <Sidebar />
 
@@ -130,7 +206,9 @@ function AdminCreateQuiz () {
 
         <div className="max-w-3xl mx-auto space-y-6">
           <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm space-y-4">
-            <h2 className="text-lg font-semibold text-gray-800 border-b pb-2">Create New Quiz</h2>
+            <h2 className="text-lg font-semibold text-gray-800 border-b pb-2">
+              {editingQuizId ? "Update Live Quiz Mode" : "Create New Quiz"}
+            </h2>
             <div className="grid grid-cols-2 gap-4">
               <input
                 type="text"
@@ -141,7 +219,6 @@ function AdminCreateQuiz () {
               />
               <input
                 type="number"
-                placeholder="Passing Score (e.g., 4)"
                 value={passingScore}
                 onChange={(e) => setPassingScore(e.target.value)}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
@@ -149,7 +226,10 @@ function AdminCreateQuiz () {
             </div>
           </div>
           <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm space-y-4">
-            <h3 className="text-md font-semibold text-gray-800">Write a Question</h3>
+            <h3 className="text-md font-semibold text-gray-800">
+              {editingQuizId ? "Edit Question Content" : "Write a Question"}
+            </h3>
+            
             <input
               type="text"
               placeholder="Enter question text here..."
@@ -160,7 +240,7 @@ function AdminCreateQuiz () {
 
             <div className="grid grid-cols-2 gap-3">
               {options.map((opt, idx) => (
-                <div key={idx} className="flex items-center gap-2 border rounded-lg px-3 py-2 bg-gray-50">
+                <div key={idx} className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 bg-gray-50">
                   <input
                     type="radio"
                     name="correct_answer"
@@ -179,40 +259,62 @@ function AdminCreateQuiz () {
                 </div>
               ))}
             </div>
-
             <button
               type="button"
               onClick={handlePushQuestionToList}
-              className="w-full bg-gray-800 text-white py-2 rounded-lg text-sm font-medium hover:bg-gray-900 transition cursor-pointer"
+              className="w-full border border-blue-600 text-blue-500 rounded-full text-bule-600 py-2 hover:bg-blue-100 hover:text-blue transition"
             >
-              Add Question to Quiz List
+              {editingQuestionIndex !== null ? "Update Question inside List" : "Add Question to Quiz List"}
             </button>
+            {editingQuizId ? (
+            <button
+              type="button"
+              onClick={handleUpdateQuizSubmit}
+              disabled={isSubmitting}
+              className="w-full bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700 transition flex items-center justify-center gap-2 shadow-md cursor-pointer"
+            >
+              {isSubmitting ? "Updating Quiz..." : "Save & Update"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleFinalSubmit}
+              disabled={isSubmitting}
+              className="w-full border border-green-500 rounded-full text-green-600 py-2 hover:bg-green-100 hover:text-green transition"
+            >
+              {isSubmitting ? "Publishing..." : "Save & Publish Entire Quiz"}
+            </button>
+          )}
           </div>
-          {questions.length > 0 && (
-            <div className="space-y-3">
-              <h3 className="text-sm font-bold text-gray-700">Questions Added in this Batch ({questions.length})</h3>
-              {questions.map((q, idx) => (
-                <div key={idx} className="bg-white border p-4 rounded-xl shadow-xs">
-                  <p className="text-sm font-semibold text-gray-800">{idx + 1}. {q.question}</p>
-                  <p className="text-xs text-green-600 font-medium mt-1">✔ Correct Answer: {q.correctAnswers[0]}</p>
-                </div>
-              ))}
-
-              <button
-                type="button"
-                onClick={handleFinalSubmit}
-                disabled={isSubmitting}
-                className="w-full bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700 transition flex items-center justify-center gap-2 shadow-md cursor-pointer"
-              >
-                {isSubmitting ? "Publishing..." : "Save & Publish Entire Quiz"}
-              </button>
+          {editingQuizId && questions.length > 0 && (
+            <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm space-y-2">
+              <span className="text-xs font-bold text-gray-500 block mb-2">Select a question below to load in the form above:</span>
+              <div className="flex flex-wrap gap-2">
+                {questions.map((q, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      setQuestionText(q.question);
+                      setOptions([...q.options]);
+                      setCorrectAnswer(q.correctAnswers[0]);
+                      setEditingQuestionIndex(idx);
+                    }}
+                    className={`text-xs px-3 py-1.5 rounded-lg border font-medium transition ${
+                      editingQuestionIndex === idx 
+                        ? "bg-blue-600 border-blue-600 text-white" 
+                        : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
+                    }`}
+                  >
+                    Question {idx + 1}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
-
           {status && <p className="text-green-600 text-sm font-medium text-center bg-green-50 p-2 rounded-full">{status}</p>}
           {error && <p className="text-red-600 text-sm font-medium text-center bg-red-50 p-2 rounded-full">{error}</p>}
         </div>
-        
         <div className="mt-8 border-t border-gray-200 pt-6">
           <h3 className="text-lg font-bold text-gray-800 mb-4">Live Quizzes for this Lesson</h3>
   
@@ -221,16 +323,16 @@ function AdminCreateQuiz () {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {existingQuizzes.map((quiz) => (
-                <div key={quiz._id} className="bg-purple-50 border border-purple-200 rounded-xl p-5 shadow-sm space-y-4">
-                  <div className="flex justify-between items-center mb-2 border-b border-purple-200/60 pb-2">
-                    <h4 className="text-md font-bold text-purple-900">{quiz.title}</h4>
-                    <span className="bg-purple-200 text-purple-800 text-xs px-2.5 py-1 rounded-full font-semibold">
+                <div key={quiz._id} className="bg-grayt-50 border border-gray-200 rounded-xl p-5 shadow-sm space-y-4">
+                  <div className="flex justify-between items-center mb-2 border-b border-gray-200/ pb-2">
+                    <h4 className="text-md font-bold ">{quiz.title}</h4>
+                    <span className="bg-gray-200  text-xs px-2.5 py-1 rounded-full font-semibold">
                       Passing Score: {quiz.passingScore}%
                     </span>
                   </div>
                   <div className="space-y-3">
                     {quiz.questions?.map((q, qIdx) => (
-                      <div key={q._id || qIdx} className="bg-white/80 p-3 rounded-lg border border-purple-100 space-y-1.5">
+                      <div key={q._id || qIdx} className="bg-white/80 p-3 rounded-lg border border-gray-100 space-y-1.5">
                         <p className="text-sm font-semibold text-gray-800">
                           Q{qIdx + 1}: {q.question}
                         </p>
@@ -254,14 +356,21 @@ function AdminCreateQuiz () {
                       </div>
                     ))}
                   </div>
-                    <div className="pt-3 border-t border-purple-200/60 flex justify-end">
-                      <button
-                        onClick={() => handleClickDeleteQuiz(quiz._id)}
-                        className="flex items-center gap-2 border border-red-500 text-red-500 py-1.5 px-4 rounded-lg text-xs font-medium hover:bg-red-600 hover:text-white transition cursor-pointer"
-                      >
-                        <span>Delete Quiz</span>
-                      </button>
-                    </div>
+                  <div className="pt-3 border-t border-gray-200 flex justify-end gap-2">
+                    <button
+                      onClick={() => handleClickDeleteQuiz(quiz._id)}
+                      className="flex items-center gap-2 border border-red-500 text-red-500 py-1.5 px-4 rounded-lg text-xs font-medium hover:bg-red-600 hover:text-white transition cursor-pointer"
+                    >
+                      <span>Delete Quiz</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => startEditQuiz(quiz)}
+                      className="flex items-center gap-2 border border-blue-500 text-blue-600 py-1.5 px-4 rounded-lg text-xs font-medium hover:bg-blue-600 hover:text-white transition cursor-pointer"
+                    >
+                      Edit Content
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
