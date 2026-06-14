@@ -1,2 +1,5 @@
 node_modules
 .env
+test.json
+test.csv
+.DS_Store
