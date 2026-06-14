@@ -164,14 +164,19 @@ David (Person A) - Backend
 - Authentication: signup, login and JWT
 - User management
 - Admin routes
+- Admin dashboard
+- Admin approval workflow and student import
+- Maquette
+- JWT Authentifications
+- Middleware
+- Protected Routes
+- Admin approval workflow and student import
   
 Shanisya (Person B) - Backend
 
 - Courses, lessons and quizzes: models, routes and controllers
 - Quiz import from JSON and CSV files
-- Lesson scheduling with the available-from date
-- Admin approval workflow and student import
-- Students dashboard
+- Students list dashboard
 - Zod validation across the routes
 - Jest and supertest tests
 
@@ -181,6 +186,10 @@ Mohammad (Person C) - Frontend
 - Client-side routing
 - The UI
 - Wiring the pages to the API
+- Page Courses 
+- Page Lessons
+- Editing Controllers for Courses, Lessons and Quizzes
+- Page Login and Register
 
 ## Git workflow
 
